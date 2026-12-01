@@ -9,28 +9,35 @@ import type {
 export const profile = {
   name: 'Avirup Mukherjee',
   role: 'Founding PM, Kombai',
-  heroTitle: {
-    lines: ['I turn ambitious ideas into', 'products people can'],
-    emphasis: 'actually use',
-  },
-  heroParagraphs: [
-    'These days, I’m the Founding PM at Kombai, where I help a small team turn AI into a thoughtful frontend and design partner. My work spans the whole product—from agent workflows, evals, growth, design, and analytics.',
-    'Before that, I built coaching and analytics platform products at Mindtickle, a revenue enablement platform. This mix has made me a generalist and helped me realise that working across ambiguity, solving messy problems, and helping teams be more ambitious together is where I have the most fun.',
-  ],
-  portrait: {
-    alt: 'Avirup Mukherjee smiling, standing in front of a bookshelf and plants',
-    /** natural intrinsic size — keep in sync with the source asset to avoid layout shift */
-    width: 858,
-    height: 1673,
-    fallbackSrc: '/portrait-600.jpg',
-    webpSrcSet:
-      '/portrait-400.webp 400w, /portrait-600.webp 600w, /portrait-858.webp 858w',
-    /** the portrait only renders from the lg breakpoint up, at a fixed frame width */
-    sizes: '380px',
-  },
-  primaryCta: { label: 'View selected work', href: '#work' },
-  secondaryCta: { label: 'Reach out', href: '#contact' },
+  email: 'avirup.m97@gmail.com',
+  linkedin: 'https://www.linkedin.com/in/avirupm97/',
+  x: 'https://x.com/avirupm97',
   copyright: '© 2026 Avirup Mukherjee',
+} as const
+
+/** A reply chip under the hero conversation. */
+export type HeroChip =
+  | { kind: 'link'; id: string; label: string; href: string }
+  | { kind: 'copy-email'; id: string; label: string }
+
+export const heroSection = {
+  /** typed out one after another; earlier lines fade back as new ones arrive */
+  lines: [
+    'Hey there, I’m Avirup.',
+    'Founding PM at Kombai — helping a small team turn AI into a thoughtful frontend and design partner.',
+    'Before that, coaching and analytics products at Mindtickle.',
+    'So, what are we building together?',
+  ],
+  chips: [
+    { kind: 'link', id: 'shipped', label: 'See what I’ve shipped', href: '#work' },
+    { kind: 'link', id: 'career', label: 'How I got here', href: '#route' },
+    { kind: 'link', id: 'blog', label: 'Read the blog', href: '#notes' },
+    { kind: 'link', id: 'linkedin', label: 'Connect on LinkedIn', href: 'https://www.linkedin.com/in/avirupm97/' },
+    { kind: 'copy-email', id: 'email', label: 'Say hi at' },
+  ] satisfies HeroChip[],
+  previously: 'Mindtickle',
+  path: 'Product analyst → engineer → PM',
+  characterLabel: 'Felt-puppet character of Avirup that looks toward your cursor',
 } as const
 
 export const navLinks: NavLink[] = [

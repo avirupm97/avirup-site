@@ -13,7 +13,7 @@ export function HomePage() {
 
   return (
     <div ref={pageRef} className="relative w-full">
-      <SiteHeader />
+      <SiteHeader revealAfterHero />
       <main>
         <Hero />
         <CareerPath />

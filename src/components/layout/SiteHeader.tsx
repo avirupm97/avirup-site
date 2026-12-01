@@ -6,13 +6,46 @@ import { CloseGlyph, MenuGlyph } from '../icons/SketchIcons'
 import { Grain } from '../ui/Grain'
 
 const DESKTOP_NAV = '(min-width: 768px)'
+/** the home hero (`#top`) carries its own top bar, so the header waits until it has scrolled away */
+const HERO_SELECTOR = '#top'
 
-export function SiteHeader() {
+interface SiteHeaderProps {
+  /**
+   * Overlay the page instead of taking space above it, hidden while the hero is on screen
+   * and sliding in once it has scrolled past. Used on the home page.
+   */
+  revealAfterHero?: boolean
+}
+
+export function SiteHeader({ revealAfterHero = false }: SiteHeaderProps) {
   const sectionHref = useSectionHref()
   const [open, setOpen] = useState(false)
+  const [heroInView, setHeroInView] = useState(revealAfterHero)
   const menuId = useId()
   const toggleRef = useRef<HTMLButtonElement>(null)
   const wasOpen = useRef(false)
+
+  useEffect(() => {
+    if (!revealAfterHero) return
+    const hero = document.querySelector(HERO_SELECTOR)
+    if (!hero) {
+      // no hero on this page after all: show the header right away
+      const frame = requestAnimationFrame(() => setHeroInView(false))
+      return () => cancelAnimationFrame(frame)
+    }
+    // the hero counts as gone once its bottom edge passes under where the header would sit
+    const headerHeight = parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue('--header-height'),
+    ) || 68
+    const observer = new IntersectionObserver(
+      ([entry]) => setHeroInView(entry.isIntersecting),
+      { rootMargin: `-${headerHeight}px 0px 0px 0px` },
+    )
+    observer.observe(hero)
+    return () => observer.disconnect()
+  }, [revealAfterHero])
+
+  const hidden = revealAfterHero && heroInView && !open
 
   useEffect(() => {
     const media = window.matchMedia(DESKTOP_NAV)
@@ -81,7 +114,16 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-ink/12 bg-bone">
+      <header
+        className={cx(
+          'top-0 z-50 border-b border-ink/12 bg-bone',
+          revealAfterHero
+            ? 'fixed inset-x-0 transition-transform duration-300 ease-out motion-reduce:transition-none'
+            : 'sticky',
+          hidden && '-translate-y-full',
+        )}
+        inert={hidden}
+      >
         <div className="shell flex h-(--header-height) items-end justify-between gap-4 pb-3">
           <div className="flex min-w-0 items-baseline gap-4">
             <a

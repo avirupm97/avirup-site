@@ -1,101 +1,175 @@
-import { useRef } from 'react'
-import { profile } from '../../data/site'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import './hero.css'
+import { heroCharacter } from '../../data/heroCharacter'
+import { heroSection, navLinks, profile } from '../../data/site'
+import type { HeroChip } from '../../data/site'
+import { useCharacterGaze } from '../../hooks/useCharacterGaze'
+import { prefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
+import { useSectionHref } from '../../hooks/useSectionHref'
 import posthog from '../../posthog'
-import { useDrawPaths } from '../../hooks/useDrawPaths'
-import { useHeroIntro } from '../../hooks/useHeroIntro'
-import { CtaOutline, SketchUnderline } from '../icons/SketchIcons'
-import { Grain } from '../ui/Grain'
-import { HeroPortrait } from './HeroPortrait'
+import { cx } from '../../utils/cx'
 
-export function Hero() {
-  const rootRef = useRef<HTMLElement>(null)
+const { lines } = heroSection
 
-  useHeroIntro(rootRef)
-  useDrawPaths(rootRef, { trigger: 'mount' })
+/** Types the conversation out line by line; with reduced motion it is all there at once. */
+function useTypewriter() {
+  const [state, setState] = useState(() =>
+    prefersReducedMotion()
+      ? { line: lines.length - 1, chars: lines[lines.length - 1].length, done: true }
+      : { line: 0, chars: 0, done: false },
+  )
+
+  useEffect(() => {
+    if (state.done) return
+    const current = lines[state.line]
+    let delay: number
+    let next: typeof state
+    if (state.chars < current.length) {
+      delay = 22 + Math.random() * 38
+      next = { ...state, chars: state.chars + 1 }
+    } else if (state.line < lines.length - 1) {
+      delay = 650
+      next = { line: state.line + 1, chars: 0, done: false }
+    } else {
+      delay = 0
+      next = { ...state, done: true }
+    }
+    const timer = window.setTimeout(() => setState(next), delay)
+    return () => window.clearTimeout(timer)
+  }, [state])
+
+  return state
+}
+
+function CopyEmailChip({ chip }: { chip: Extract<HeroChip, { kind: 'copy-email' }> }) {
+  const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    if (!copied) return
+    const timer = window.setTimeout(() => setCopied(false), 1400)
+    return () => window.clearTimeout(timer)
+  }, [copied])
 
   return (
-    <section
-      ref={rootRef}
-      id="top"
-      className="relative w-full overflow-hidden lg:min-h-[calc(100vh-var(--header-height))]"
+    <button
+      type="button"
+      className="cs-chip is-outline"
+      onClick={() => {
+        navigator.clipboard?.writeText(profile.email).catch(() => {})
+        setCopied(true)
+        posthog.capture('hero_cta_clicked', { cta: chip.id })
+      }}
     >
-      <Grain />
+      {chip.label} <u>{copied ? 'copied!' : profile.email}</u>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect width="14" height="14" x="8" y="8" rx="2" />
+        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+      </svg>
+      <span className="sr-only" aria-live="polite">{copied ? 'Email copied' : ''}</span>
+    </button>
+  )
+}
 
-      <div className="shell relative z-[4] grid items-center gap-12 pt-16 pb-24 lg:min-h-[calc(100vh-var(--header-height))] lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:gap-16">
-        <div className="relative">
-          <div
-            aria-hidden="true"
-            className="absolute -z-10 blur-3xl"
-            style={{
-              width: 520,
-              height: 380,
-              left: -40,
-              top: 20,
-              background:
-                'radial-gradient(circle at 40% 40%, rgba(20,20,19,.10), rgba(20,20,19,.03) 60%, transparent 74%)',
-              borderRadius: '55% 45% 60% 40%/50% 55% 45% 50%',
-            }}
-          />
+export function Hero() {
+  const sectionHref = useSectionHref()
+  const rootRef = useRef<HTMLElement>(null)
+  const boxRef = useRef<HTMLDivElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [characterReady, setCharacterReady] = useState(false)
+  const typed = useTypewriter()
 
-          <h1
-            data-hero-el
-            className="font-display text-[clamp(36px,3.6vw,52px)] leading-none font-bold tracking-[-0.015em]"
-          >
-            {profile.heroTitle.lines.map((line) => (
-              <span key={line} className="block">
+  const onCharacterReady = useCallback(() => setCharacterReady(true), [])
+  useCharacterGaze({ rootRef, boxRef, canvasRef }, onCharacterReady)
+
+  const shown = lines.slice(0, typed.line)
+  const total = shown.length + 1
+
+  return (
+    <section ref={rootRef} id="top" className={cx('cs', typed.done && 'is-ready')} aria-label="Introduction">
+      <div ref={boxRef} className="cs-char" role="img" aria-label={heroSection.characterLabel}>
+        <img
+          className={cx(characterReady && 'is-hidden')}
+          src={heroCharacter.frameUrl(heroCharacter.rest)}
+          width={heroCharacter.frameSize.width}
+          height={heroCharacter.frameSize.height}
+          alt=""
+          fetchPriority="high"
+          decoding="async"
+        />
+        <canvas ref={canvasRef} className={cx(!characterReady && 'is-hidden')} aria-hidden="true" />
+      </div>
+      <div className="cs-vignette" aria-hidden="true" />
+      <div className="cs-grain" aria-hidden="true" />
+
+      <header className="cs-top">
+        <a href={sectionHref('#top')} className="cs-logo" aria-label={`${profile.name} — home`}>
+          {profile.name}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+            <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1" />
+          </svg>
+        </a>
+        <span className="cs-role">
+          <i aria-hidden="true" />
+          {profile.role}
+        </span>
+        <nav className="cs-nav" aria-label="Main">
+          {navLinks.map((link) => (
+            <a key={link.href} href={sectionHref(link.href)} className={cx(link.accent && 'is-accent')}>
+              {link.label}
+            </a>
+          ))}
+        </nav>
+      </header>
+
+      <div className="cs-chat">
+        {/* screen readers get the whole conversation at once rather than letter by letter */}
+        <p className="sr-only">{lines.join(' ')}</p>
+        <div aria-hidden="true">
+          {shown.map((line, index) => {
+            const age = total - 1 - index
+            return (
+              <p key={line} className={cx('cs-line', age >= 2 ? 'is-older' : age === 1 && 'is-old')}>
                 {line}
-              </span>
-            ))}
-            <span>{profile.heroTitle.emphasis}.</span>
-          </h1>
-
-          <div data-hero-el className="mt-6 max-w-[62ch] text-[17px] leading-[1.6] sm:text-[18px]">
-            {profile.heroParagraphs.map((paragraph, index) => (
-              <p key={paragraph} className={index === 0 ? undefined : 'mt-4'}>
-                {paragraph}
               </p>
-            ))}
-          </div>
-
-          <div
-            data-hero-el
-            className="mt-9 flex flex-wrap items-center gap-x-10 gap-y-6"
-          >
-            <a
-              href={profile.primaryCta.href}
-              className="relative inline-block text-ink"
-              onClick={() =>
-                posthog.capture('hero_cta_clicked', { cta: 'view_selected_work' })
-              }
-            >
-              <CtaOutline />
-              <span
-                className="relative inline-block bg-ember-soft px-9 py-4 text-center text-[13px] font-semibold text-ink"
-                style={{ clipPath: 'polygon(1% 6%,99% 2%,100% 94%,2% 98%)' }}
-              >
-                {profile.primaryCta.label}
-              </span>
-            </a>
-
-            <a
-              href={profile.secondaryCta.href}
-              className="relative text-[14px] font-medium"
-              onClick={() =>
-                posthog.capture('hero_cta_clicked', { cta: 'reach_out' })
-              }
-            >
-              {profile.secondaryCta.label}
-              <SketchUnderline />
-            </a>
-          </div>
+            )
+          })}
+          <p className="cs-line">
+            {lines[typed.line].slice(0, typed.chars)}
+            <span className="cs-caret" />
+          </p>
         </div>
 
-        {/* the portrait is desktop-only — on phones the copy carries the hero */}
-        <div
-          data-hero-el
-          className="relative hidden items-center justify-center lg:flex"
-        >
-          <HeroPortrait />
+        <div className="cs-chips">
+          {heroSection.chips.map((chip) =>
+            chip.kind === 'copy-email' ? (
+              <CopyEmailChip key={chip.id} chip={chip} />
+            ) : (
+              <a
+                key={chip.id}
+                className="cs-chip"
+                href={chip.href.startsWith('#') ? sectionHref(chip.href) : chip.href}
+                {...(chip.href.startsWith('#') ? {} : { target: '_blank', rel: 'noreferrer' })}
+                onClick={() => posthog.capture('hero_cta_clicked', { cta: chip.id })}
+              >
+                {chip.label}
+              </a>
+            ),
+          )}
+        </div>
+      </div>
+
+      <div className="cs-foot">
+        <span className="cs-foot-note">
+          Previously <b>{heroSection.previously}</b> · {heroSection.path}
+        </span>
+        <div className="cs-social">
+          <a href={profile.x} target="_blank" rel="noreferrer">
+            X ↗
+          </a>
+          <a href={profile.linkedin} target="_blank" rel="noreferrer">
+            LinkedIn ↗
+          </a>
+          <a href={`mailto:${profile.email}`}>Email ↗</a>
         </div>
       </div>
     </section>
