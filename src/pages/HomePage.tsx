@@ -2,9 +2,10 @@ import { useRef } from 'react'
 import { SiteFooter } from '../components/layout/SiteFooter'
 import { SiteHeader } from '../components/layout/SiteHeader'
 import { Blogs } from '../components/sections/Blogs'
-import { CareerPath } from '../components/sections/CareerPath'
 import { Hero } from '../components/sections/Hero'
 import { Launches } from '../components/sections/Launches'
+import { ProductsPlayed } from '../components/sections/ProductsPlayed'
+import { ProudWork } from '../components/sections/ProudWork'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 
 export function HomePage() {
@@ -13,11 +14,12 @@ export function HomePage() {
 
   return (
     <div ref={pageRef} className="relative w-full">
-      <SiteHeader />
+      <SiteHeader revealAfterHero />
       <main>
         <Hero />
-        <CareerPath />
+        <ProudWork />
         <Launches />
+        <ProductsPlayed />
         <Blogs />
       </main>
       <SiteFooter />

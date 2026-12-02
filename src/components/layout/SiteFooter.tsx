@@ -24,7 +24,7 @@ export function SiteFooter() {
         <div className="mx-auto max-w-[780px] text-center">
           <h2
             data-reveal
-            className="mx-auto max-w-[24ch] font-display text-[clamp(32px,4.5vw,44px)] leading-[1.05] font-bold text-balance"
+            className="mx-auto max-w-[24ch] font-display text-[clamp(32px,4.5vw,44px)] leading-[1.05] font-medium tracking-[-0.015em] text-balance"
           >
             {contactSection.title}
           </h2>

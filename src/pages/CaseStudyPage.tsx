@@ -47,7 +47,7 @@ export function CaseStudyPage() {
                 {casePage.eyebrow} · {study.domain}
               </p>
 
-              <h1 className="mt-4 font-display text-[clamp(30px,4.6vw,44px)] leading-[1.12] font-bold text-balance">
+              <h1 className="mt-4 font-display text-[clamp(30px,4.6vw,44px)] leading-[1.12] font-medium tracking-[-0.015em] text-balance">
                 {study.title}
               </h1>
 
@@ -78,7 +78,7 @@ export function CaseStudyPage() {
                 >
                   <h2
                     id={`${section.id}-title`}
-                    className="font-display text-[24px] leading-snug font-bold sm:text-[27px]"
+                    className="font-display text-[24px] leading-snug font-medium tracking-[-0.01em] sm:text-[27px]"
                   >
                     {section.title}
                   </h2>
@@ -87,7 +87,7 @@ export function CaseStudyPage() {
 
                   {section.subsections?.map((subsection) => (
                     <div key={subsection.id} className="mt-8">
-                      <h3 className="font-display text-[19px] leading-snug font-bold sm:text-[21px]">
+                      <h3 className="font-display text-[19px] leading-snug font-medium tracking-[-0.01em] sm:text-[21px]">
                         {subsection.title}
                       </h3>
                       <CaseBlocks blocks={subsection.blocks} className="mt-3" />

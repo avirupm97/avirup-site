@@ -51,7 +51,7 @@ export function WipPage() {
 
                 <h1
                   id="wip-title"
-                  className="mt-4 max-w-[22ch] font-display text-[clamp(30px,5vw,44px)] leading-[1.08] font-bold"
+                  className="mt-4 max-w-[22ch] font-display text-[clamp(30px,5vw,44px)] leading-[1.08] font-medium tracking-[-0.015em]"
                 >
                   {wipPage.title}
                 </h1>

@@ -7,30 +7,22 @@
  * first. Overriding the fallback metrics keeps the swap from resizing
  * text and shifting layout (CLS) once the real font arrives.
  * ------------------------------------------------------------------ */
+/* metrics from Next.js's font data, the same overrides `next/font` generates */
 @font-face {
-  font-family: 'Philosopher Fallback';
-  src: local('Georgia'), local('Times New Roman');
-  size-adjust: 103%;
-  ascent-override: 92%;
-  descent-override: 24%;
+  font-family: 'Newsreader Fallback';
+  src: local('Georgia');
+  size-adjust: 96.12%;
+  ascent-override: 76.47%;
+  descent-override: 27.57%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: 'Inter Fallback';
-  src: local('Helvetica Neue'), local('Arial');
-  size-adjust: 100%;
-  ascent-override: 97%;
-  descent-override: 24%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Dancing Script Fallback';
-  src: local('Snell Roundhand'), local('Segoe Script'), local('Brush Script MT');
-  size-adjust: 92%;
-  ascent-override: 100%;
-  descent-override: 31%;
+  font-family: 'Geist Fallback';
+  src: local('Arial');
+  size-adjust: 104.75%;
+  ascent-override: 95.94%;
+  descent-override: 28.16%;
   line-gap-override: 0%;
 }
 
@@ -38,9 +30,9 @@
  * Design tokens
  * ------------------------------------------------------------------ */
 @theme {
-  --font-display: 'Philosopher', 'Philosopher Fallback', Georgia, serif;
-  --font-sans: 'Inter', 'Inter Fallback', system-ui, sans-serif;
-  --font-script: 'Dancing Script', 'Dancing Script Fallback', cursive;
+  /* the pairing from Subbed: Newsreader for headings and quotes, Geist for everything else */
+  --font-display: 'Newsreader', 'Newsreader Fallback', Georgia, serif;
+  --font-sans: 'Geist', 'Geist Fallback', system-ui, sans-serif;
 
   --color-bone: #f1f0ec;
   --color-paper: #fbfaf7;
@@ -143,19 +135,6 @@
   /* tabular figures for dates and numbers */
   .num {
     font-variant-numeric: tabular-nums;
-  }
-
-  /* signature wordmark in the header */
-  .sig-mark {
-    display: inline-block;
-    transform-origin: left center;
-    transition:
-      color 0.3s ease,
-      transform 0.3s ease;
-  }
-  .sig-mark:hover {
-    color: var(--color-ink);
-    transform: rotate(-1deg);
   }
 
   /* paper grain overlay */
@@ -308,7 +287,6 @@
 
   @media (prefers-reduced-motion: reduce) {
     .card-tilt,
-    .sig-mark,
     .navlink::after,
     .rowlink .rowarrow,
     [data-reveal] {
@@ -352,4 +330,40 @@
   max-width: none;
   border-radius: 4px;
   box-shadow: var(--shadow-paper);
+}
+
+/* ------------------------------------------------------------------ *
+ * Phones: a row of cards that scrolls sideways (Blogs, Launches)
+ *
+ * Unlayered so it outranks the grid / column utilities the same
+ * element carries for wider screens. The row runs to the screen edge
+ * and the next card peeks in, so it reads as scrollable.
+ * ------------------------------------------------------------------ */
+@media (max-width: 767px) {
+  .h-scroll {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    margin-inline: calc(-1 * var(--shell-gutter));
+    padding-inline: var(--shell-gutter);
+    scroll-padding-inline: var(--shell-gutter);
+    /* room for card tilt, tape and shadow, which the scroller would otherwise clip */
+    padding-block: 14px 22px;
+    scrollbar-width: none;
+  }
+  .h-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .h-scroll.is-stretch {
+    align-items: stretch;
+  }
+  .h-scroll > * {
+    flex: 0 0 84%;
+    min-width: 0;
+    margin-bottom: 0;
+    scroll-snap-align: start;
+  }
 }

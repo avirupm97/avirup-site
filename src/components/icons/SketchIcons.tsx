@@ -25,30 +25,6 @@ export function CardArrow() {
   )
 }
 
-/**
- * Vertical connector arrow for the stacked career timeline. Alternating
- * `flip` values make consecutive arrows lean opposite ways, so the column
- * reads as a zig-zag when there is no room for a wide map.
- */
-export function StackArrow({ flip = false }: { flip?: boolean }) {
-  return (
-    <svg
-      className={flip ? '-scale-x-100' : undefined}
-      width={26}
-      height={46}
-      viewBox="0 0 26 46"
-      aria-hidden="true"
-    >
-      <path
-        d="M13 2 C3 12, 23 26, 13 40 M13 40 L7 33 M13 40 L19 34"
-        stroke="currentColor"
-        strokeWidth={1.6}
-        {...HAND_DRAWN}
-      />
-    </svg>
-  )
-}
-
 /** Sketchy outline drawn around the primary call to action. */
 export function CtaOutline() {
   return (
@@ -130,34 +106,6 @@ export function ContactGlyph({ icon }: { icon: ContactIcon }) {
       aria-hidden="true"
     >
       <path d={d} stroke="currentColor" strokeWidth={strokeWidth} {...HAND_DRAWN} />
-    </svg>
-  )
-}
-
-/** Three slightly uneven lines for the mobile menu toggle. */
-export function MenuGlyph() {
-  return (
-    <svg width={24} height={24} viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M4 7 Q12 5.5 20 7 M4 12 Q12 13.2 20 12 M4 17 Q12 15.8 20 17"
-        stroke="currentColor"
-        strokeWidth={1.7}
-        {...HAND_DRAWN}
-      />
-    </svg>
-  )
-}
-
-/** Sketch X used while the mobile menu is open. */
-export function CloseGlyph() {
-  return (
-    <svg width={24} height={24} viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M6 6 Q12 12 18 18 M18 6 Q12 12 6 18"
-        stroke="currentColor"
-        strokeWidth={1.7}
-        {...HAND_DRAWN}
-      />
     </svg>
   )
 }

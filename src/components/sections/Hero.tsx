@@ -1,103 +1,108 @@
-import { useRef } from 'react'
-import { profile } from '../../data/site'
+import { useCallback, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import './hero.css'
+import { heroCharacter } from '../../data/heroCharacter'
+import { heroSection } from '../../data/site'
+import { useCharacterGaze } from '../../hooks/useCharacterGaze'
+import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { useSectionHref } from '../../hooks/useSectionHref'
 import posthog from '../../posthog'
-import { useDrawPaths } from '../../hooks/useDrawPaths'
-import { useHeroIntro } from '../../hooks/useHeroIntro'
-import { CtaOutline, SketchUnderline } from '../icons/SketchIcons'
-import { Grain } from '../ui/Grain'
-import { HeroPortrait } from './HeroPortrait'
+import { cx } from '../../utils/cx'
+import { openSiteMenu } from '../layout/SiteHeader'
+import { PHONE_QUERY, TopBar } from '../layout/TopBar'
+
+const LINK = /\[([^\]]+)\]\(([^)]+)\)/g
+
+/** an intro paragraph, with its `[text](url)` links made real */
+function withLinks(paragraph: string) {
+  const parts: ReactNode[] = []
+  let last = 0
+  for (const match of paragraph.matchAll(LINK)) {
+    const [whole, text, href] = match
+    parts.push(paragraph.slice(last, match.index))
+    parts.push(
+      <a
+        key={href}
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        className="cs-link"
+        onClick={() => posthog.capture('hero_link_clicked', { href })}
+      >
+        {text}
+      </a>,
+    )
+    last = match.index + whole.length
+  }
+  parts.push(paragraph.slice(last))
+  return parts
+}
 
 export function Hero() {
+  const sectionHref = useSectionHref()
   const rootRef = useRef<HTMLElement>(null)
+  const boxRef = useRef<HTMLDivElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [characterReady, setCharacterReady] = useState(false)
+  // phones get a still of his face instead of the cursor-tracking character
+  const isPhone = useMediaQuery(PHONE_QUERY)
 
-  useHeroIntro(rootRef)
-  useDrawPaths(rootRef, { trigger: 'mount' })
+  const onCharacterReady = useCallback(() => setCharacterReady(true), [])
+  useCharacterGaze({ rootRef, boxRef, canvasRef }, onCharacterReady, !isPhone)
 
   return (
-    <section
-      ref={rootRef}
-      id="top"
-      className="relative w-full overflow-hidden lg:min-h-[calc(100vh-var(--header-height))]"
-    >
-      <Grain />
-
-      <div className="shell relative z-[4] grid items-center gap-12 pt-16 pb-24 lg:min-h-[calc(100vh-var(--header-height))] lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:gap-16">
-        <div className="relative">
-          <div
-            aria-hidden="true"
-            className="absolute -z-10 blur-3xl"
-            style={{
-              width: 520,
-              height: 380,
-              left: -40,
-              top: 20,
-              background:
-                'radial-gradient(circle at 40% 40%, rgba(20,20,19,.10), rgba(20,20,19,.03) 60%, transparent 74%)',
-              borderRadius: '55% 45% 60% 40%/50% 55% 45% 50%',
-            }}
+    <section ref={rootRef} id="top" className="cs" aria-label="Introduction">
+      {isPhone ? null : (
+        <div ref={boxRef} className="cs-char" role="img" aria-label={heroSection.characterLabel}>
+          <img
+            className={cx(characterReady && 'is-hidden')}
+            src={heroCharacter.frameUrl(heroCharacter.rest)}
+            width={heroCharacter.frameSize.width}
+            height={heroCharacter.frameSize.height}
+            alt=""
+            fetchPriority="high"
+            decoding="async"
           />
-
-          <h1
-            data-hero-el
-            className="font-display text-[clamp(36px,3.6vw,52px)] leading-none font-bold tracking-[-0.015em]"
-          >
-            {profile.heroTitle.lines.map((line) => (
-              <span key={line} className="block">
-                {line}
-              </span>
-            ))}
-            <span>{profile.heroTitle.emphasis}.</span>
-          </h1>
-
-          <div data-hero-el className="mt-6 max-w-[62ch] text-[17px] leading-[1.6] sm:text-[18px]">
-            {profile.heroParagraphs.map((paragraph, index) => (
-              <p key={paragraph} className={index === 0 ? undefined : 'mt-4'}>
-                {paragraph}
-              </p>
-            ))}
-          </div>
-
-          <div
-            data-hero-el
-            className="mt-9 flex flex-wrap items-center gap-x-10 gap-y-6"
-          >
-            <a
-              href={profile.primaryCta.href}
-              className="relative inline-block text-ink"
-              onClick={() =>
-                posthog.capture('hero_cta_clicked', { cta: 'view_selected_work' })
-              }
-            >
-              <CtaOutline />
-              <span
-                className="relative inline-block bg-ember-soft px-9 py-4 text-center text-[13px] font-semibold text-ink"
-                style={{ clipPath: 'polygon(1% 6%,99% 2%,100% 94%,2% 98%)' }}
-              >
-                {profile.primaryCta.label}
-              </span>
-            </a>
-
-            <a
-              href={profile.secondaryCta.href}
-              className="relative text-[14px] font-medium"
-              onClick={() =>
-                posthog.capture('hero_cta_clicked', { cta: 'reach_out' })
-              }
-            >
-              {profile.secondaryCta.label}
-              <SketchUnderline />
-            </a>
-          </div>
+          <canvas ref={canvasRef} className={cx(!characterReady && 'is-hidden')} aria-hidden="true" />
         </div>
+      )}
+      <div className="cs-vignette" aria-hidden="true" />
+      <div className="cs-grain" aria-hidden="true" />
 
-        {/* the portrait is desktop-only — on phones the copy carries the hero */}
-        <div
-          data-hero-el
-          className="relative hidden items-center justify-center lg:flex"
-        >
-          <HeroPortrait />
+      <header className="cs-top">
+        <TopBar onMenuClick={openSiteMenu} />
+      </header>
+
+      <div className="cs-intro">
+        {heroSection.intro.map((paragraph) => (
+          <p key={paragraph}>{withLinks(paragraph)}</p>
+        ))}
+        <div className="cs-ctas">
+          {heroSection.ctas.map((cta) => (
+            <a
+              key={cta.id}
+              href={sectionHref(cta.href)}
+              className={cx('cs-cta', cta.primary && 'is-primary')}
+              onClick={() => posthog.capture('hero_cta_clicked', { cta: cta.id })}
+            >
+              {cta.label}
+            </a>
+          ))}
         </div>
       </div>
+
+      {isPhone ? (
+        <div className="cs-face">
+          <img
+            src={heroSection.face.src}
+            width={heroSection.face.width}
+            height={heroSection.face.height}
+            alt={heroSection.face.label}
+            fetchPriority="high"
+            decoding="async"
+          />
+        </div>
+      ) : null}
     </section>
   )
 }

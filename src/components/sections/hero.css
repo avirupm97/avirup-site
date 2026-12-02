@@ -1,0 +1,246 @@
+/* ------------------------------------------------------------------ *
+ * Hero — a terracotta first screen with a felt-puppet character who
+ * looks toward the cursor. Every size scales with the viewport, so the
+ * layout looks the same at any window size or browser zoom.
+ * ------------------------------------------------------------------ */
+
+.cs {
+  --cs-bg-a: #a9442e;
+  --cs-bg-b: #cc6b4f;
+  --cs-fg: #fff6f2;
+  --cs-accent: #ffd9c9;
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 70% at 70% 70%, rgba(214, 120, 88, 0.35), transparent 70%),
+    linear-gradient(180deg, var(--cs-bg-a) 0%, #c25a3c 52%, var(--cs-bg-b) 100%);
+  color: var(--cs-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.cs a:focus-visible,
+.cs button:focus-visible {
+  outline-color: var(--cs-fg);
+}
+
+/* character: frames drawn on a canvas, the poster shows until the first frame is in */
+.cs-char {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  height: 100%;
+  aspect-ratio: 960 / 901;
+  /* pushed right to leave the left side for the intro */
+  translate: 16% 0;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 22%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 22%);
+}
+.cs-char canvas,
+.cs-char img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cs-char .is-hidden {
+  visibility: hidden;
+}
+
+.cs-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to right, rgba(70, 10, 12, 0.38), transparent 48%);
+}
+.cs-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* top bar (TopBar), laid over the hero */
+.cs-top {
+  position: absolute;
+  top: clamp(12px, 2.6vh, 40px);
+  left: clamp(12px, 3.2vw, 72px);
+  right: clamp(12px, 3.2vw, 72px);
+  z-index: 6;
+}
+
+/* intro copy, left of the character */
+.cs-intro {
+  position: absolute;
+  z-index: 5;
+  left: clamp(16px, 6vw, 132px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(640px, 40vw);
+  font-size: clamp(14px, 1.15vw, 22px);
+  line-height: 1.6;
+  letter-spacing: -0.005em;
+}
+.cs-intro p + p {
+  margin-top: 1.1em;
+}
+/* the greeting leads, set well above the paragraphs under it */
+.cs-intro p:first-child {
+  font-size: 2.2em;
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--cs-fg);
+}
+.cs-intro p:last-of-type {
+  color: rgba(255, 246, 242, 0.8);
+}
+.cs-link {
+  color: var(--cs-fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgba(255, 246, 242, 0.45);
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 0.2s ease;
+}
+.cs-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* see my work / get in touch, under the intro */
+.cs-ctas {
+  display: flex;
+  gap: 12px;
+  margin-top: 2em;
+}
+.cs-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 3.1em;
+  padding: 0 1.75em;
+  border-radius: 999px;
+  color: var(--cs-fg);
+  font-size: clamp(14px, 0.95vw, 17px);
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px rgba(255, 246, 242, 0.42);
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.cs-cta:hover {
+  box-shadow: inset 0 0 0 1px var(--cs-fg);
+}
+.cs-cta:active {
+  box-shadow: inset 0 0 0 1px #fff;
+}
+.cs-cta.is-primary {
+  background: var(--cs-fg);
+  color: #8f3823;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  box-shadow: none;
+}
+.cs-cta.is-primary:hover,
+.cs-cta.is-primary:active {
+  background: #fff;
+}
+
+/* phones: intro and CTAs on top, a still of his face looking up at them along the bottom edge */
+@media (max-width: 767px) {
+  .cs {
+    height: auto;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    /* ends on the face frame's own top colour, so nothing shows where the frame begins */
+    background: linear-gradient(180deg, #933914 0%, #a1421a 56%);
+  }
+  .cs-vignette {
+    background: linear-gradient(to bottom, rgba(70, 10, 12, 0.3), transparent 55%);
+  }
+  .cs-top {
+    top: 20px;
+    left: 20px;
+    right: 20px;
+  }
+
+  .cs-intro {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: auto;
+    transform: none;
+    margin-top: 78px;
+    padding: 0 20px 8px;
+    font-size: 13.5px;
+    line-height: 1.62;
+    letter-spacing: 0;
+  }
+  .cs-intro p,
+  .cs-intro p:last-of-type {
+    color: rgba(255, 246, 242, 0.9);
+  }
+  .cs-intro p + p {
+    margin-top: 14px;
+  }
+  .cs-intro p:first-child {
+    font-size: 30px;
+    line-height: 1.15;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    color: var(--cs-fg);
+  }
+
+  .cs-ctas {
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .cs-cta {
+    flex: 1;
+    height: 44px;
+    padding: 0;
+    font-size: 14px;
+  }
+
+  /* full width along the bottom, cut at the neck; the box carries the frame's own backdrop
+     colours so the photo has no edge, and both fade in at the top */
+  .cs-face {
+    position: relative;
+    z-index: 1;
+    margin-top: auto;
+    margin-bottom: -16.3vw;
+    width: 100%;
+    aspect-ratio: 560 / 640;
+    background: linear-gradient(
+      180deg,
+      #a1421a 0%,
+      #aa4720 10%,
+      #b14c27 20%,
+      #b74f29 30%,
+      #ba532c 40%,
+      #bc542d 50%,
+      #c0562e 60%,
+      #c45a31 70%,
+      #c85d32 80%,
+      #ca5f34 90%,
+      #cb6035 100%
+    );
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 48px);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 48px);
+  }
+  .cs-face img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}

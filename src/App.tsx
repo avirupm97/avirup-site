@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import {
   BrowserRouter,
   Navigate,
@@ -8,10 +8,14 @@ import {
 } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
 import { ROUTES } from './constants/routes'
-import { CaseStudyPage } from './pages/CaseStudyPage'
 import { HomePage } from './pages/HomePage'
-import { WipPage } from './pages/WipPage'
 import posthog from './posthog'
+
+// only the home page ships in the first bundle; the write-up pages load when opened
+const CaseStudyPage = lazy(() =>
+  import('./pages/CaseStudyPage').then((module) => ({ default: module.CaseStudyPage })),
+)
+const WipPage = lazy(() => import('./pages/WipPage').then((module) => ({ default: module.WipPage })))
 
 /**
  * A client-side route change keeps the previous scroll offset, so following a
@@ -44,16 +48,18 @@ function App() {
       <ScrollToTop />
       <PostHogPageView />
       <Analytics />
-      <Routes>
-        <Route path={ROUTES.home} element={<HomePage />} />
-        <Route path={ROUTES.wip} element={<WipPage />} />
-        <Route path={ROUTES.caseStudy} element={<CaseStudyPage />} />
-        <Route
-          path={ROUTES.cases}
-          element={<Navigate to={ROUTES.home} replace />}
-        />
-        <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
-      </Routes>
+      <Suspense fallback={null}>
+        <Routes>
+          <Route path={ROUTES.home} element={<HomePage />} />
+          <Route path={ROUTES.wip} element={<WipPage />} />
+          <Route path={ROUTES.caseStudy} element={<CaseStudyPage />} />
+          <Route
+            path={ROUTES.cases}
+            element={<Navigate to={ROUTES.home} replace />}
+          />
+          <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   )
 }

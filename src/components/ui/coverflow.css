@@ -1,0 +1,45 @@
+/* the caption fades in each time the centre card changes */
+.cf-caption {
+  animation: cf-caption-in 0.3s ease;
+}
+@keyframes cf-caption-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* previous / next, either side of the caption heading */
+.cf-nav {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px rgb(20 20 19 / 0.15);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.cf-nav:hover {
+  background: rgb(20 20 19 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(20 20 19 / 0.3);
+}
+.cf-nav:active {
+  background: rgb(20 20 19 / 0.1);
+}
+.cf-nav svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-caption {
+    animation: none;
+  }
+  .cf-nav {
+    transition: none;
+  }
+}

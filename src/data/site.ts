@@ -1,40 +1,38 @@
 import type {
-  CareerMilestone,
   ContactLink,
   Launch,
   LaunchCategory,
   NavLink,
+  ProudWorkItem,
 } from '../types/site'
 
 export const profile = {
   name: 'Avirup Mukherjee',
   role: 'Founding PM, Kombai',
-  heroTitle: {
-    lines: ['I turn ambitious ideas into', 'products people can'],
-    emphasis: 'actually use',
-  },
-  heroParagraphs: [
-    'These days, I’m the Founding PM at Kombai, where I help a small team turn AI into a thoughtful frontend and design partner. My work spans the whole product—from agent workflows, evals, growth, design, and analytics.',
-    'Before that, I built coaching and analytics platform products at Mindtickle, a revenue enablement platform. This mix has made me a generalist and helped me realise that working across ambiguity, solving messy problems, and helping teams be more ambitious together is where I have the most fun.',
-  ],
-  portrait: {
-    alt: 'Avirup Mukherjee smiling, standing in front of a bookshelf and plants',
-    /** natural intrinsic size — keep in sync with the source asset to avoid layout shift */
-    width: 858,
-    height: 1673,
-    fallbackSrc: '/portrait-600.jpg',
-    webpSrcSet:
-      '/portrait-400.webp 400w, /portrait-600.webp 600w, /portrait-858.webp 858w',
-    /** the portrait only renders from the lg breakpoint up, at a fixed frame width */
-    sizes: '380px',
-  },
-  primaryCta: { label: 'View selected work', href: '#work' },
-  secondaryCta: { label: 'Reach out', href: '#contact' },
+  email: 'avirup.m97@gmail.com',
+  linkedin: 'https://www.linkedin.com/in/avirupm97/',
+  x: 'https://x.com/avirupm97',
   copyright: '© 2026 Avirup Mukherjee',
 } as const
 
+export const heroSection = {
+  /** intro paragraphs beside the character; `[text](url)` becomes a link */
+  intro: [
+    'Hi, I am Avirup.',
+    'I’m currently doing product (a lot of ai, growth, and, design) at [Kombai](https://kombai.com). Love exploring new products, talking about them on [X](https://x.com/slizeravi), or writing about them on my sub. Founder, builder & maintainer of an open-source project [subbed](https://github.com/avirupm97/subbed), an app that keeps track of my reading across newsletters, pods, and subs.',
+    'Previously, joined [Mindtickle](https://mindtickle.com) in 2018 as data analyst intern and worked my way across roles like data analyst, data engineer and finally, a product manager where I found my true calling. Prior to this, I interned at niki.ai in 2017 (back when AI chatbots were not a thing).',
+  ],
+  /** under the intro */
+  ctas: [
+    { id: 'work', label: 'See my work', href: '#work', primary: true },
+    { id: 'contact', label: 'Get in touch', href: '#contact', primary: false },
+  ],
+  /** phones only: a still of him looking up at the intro */
+  face: { src: '/hero/face-up.webp', width: 560, height: 640, label: 'Felt-puppet character of Avirup looking up' },
+  characterLabel: 'Felt-puppet character of Avirup that looks toward your cursor',
+} as const
+
 export const navLinks: NavLink[] = [
-  { label: 'Career', href: '#route' },
   { label: 'Work', href: '#work' },
   { label: 'Blog', href: '#notes' },
   { label: 'Reach out', href: '#contact', accent: true },
@@ -44,11 +42,11 @@ export const navLinks: NavLink[] = [
 const launchTabs = [
   { id: 'agent-skill', label: 'Agent skills' },
   { id: 'product-surface', label: 'Product surfaces' },
+  { id: 'ai-benchmark', label: 'AI Benchmarks' },
 ] as const satisfies readonly { id: LaunchCategory; label: string }[]
 
 export const workSection = {
   title: 'Launches',
-  subtitle: 'Things I’ve shipped at Kombai, straight from the launch posts.',
   tabs: launchTabs,
   showAllLabel: 'Show all launches',
   /** how many launches a tab renders before the "show all" button */
@@ -59,8 +57,10 @@ export const workSection = {
 
 /** Newest first. Add one as `{ id: 'slug', tweetId: '<number after /status/ in the tweet URL>', category: 'agent-skill', product?: 'Name' }`. */
 export const launches: Launch[] = [
+  { id: 'creativity-bench-sota', tweetId: '2123051096008782102', category: 'ai-benchmark', product: 'Design Creativity Bench' },
   { id: 'taste-agent', tweetId: '2122698497040543866', category: 'product-surface', product: 'Taste Agent' },
   { id: 'codex-plugin', tweetId: '2121219045030818119', category: 'product-surface', product: 'Codex plugin' },
+  { id: 'creativity-bench', tweetId: '2110401121672130566', category: 'ai-benchmark', product: 'Design Creativity Bench', handle: 'Dipanjan_Dey' },
   { id: 'draw-tools', tweetId: '2090808644300636281', category: 'product-surface', product: 'Draw tools' },
   { id: 'generate-image', tweetId: '2090453811580264568', category: 'agent-skill', product: 'Generate Image skill' },
   { id: 'animations', tweetId: '2087532054405906915', category: 'agent-skill' },
@@ -71,112 +71,106 @@ export const launches: Launch[] = [
   { id: 'inspiration-library', tweetId: '2068023882012086512', category: 'product-surface', product: 'Inspiration Library' },
 ]
 
-export const careerSection = {
-  title: 'My career so far',
-  subtitle: 'Product Analyst → Product Engineer → Product Manager',
-  /** hand-drawn connectors between the blobs, in the 1176 x 520 map space */
-  connectors: [
-    'M123 186 Q144 259 205 300',
-    'M296 303 Q359 261 379 190',
-    'M468 186 Q490 260 551 301',
-    'M641 304 Q704 261 723 189',
-    'M812 185 Q833 259 894 300',
-    'M983 302 Q1043 260 1057 191',
-  ],
-  mapSize: { width: 1176, height: 520 },
+export const proudWorkSection = {
+  title: 'Work I’m proud of',
 } as const
 
-export const careerMilestones: CareerMilestone[] = [
+/**
+ * Cards in the "Work I'm proud of" rack, in order. Images live in `public/proud/` (16:10, 1280 × 800).
+ * Character limits (measured in the caption): title ≤ 36 (one line everywhere), description ≤ 60
+ * (one line on desktop; ≤ 45 keeps it one line on phones too), goal and outcome ≤ 120 each (two
+ * lines on desktop; ≤ 85 keeps them to two lines on phones).
+ */
+export const proudWork: ProudWorkItem[] = [
   {
-    id: 'niki',
-    lines: ['Data Analyst intern', 'Niki.ai'],
-    date: 'May 2018 – Jun 2018',
-    datePosition: { left: 8, top: 198 },
-    annotation: {
-      text: 'everyday assistant, machine learning, and a lot of Tableau',
-      left: 4,
-      top: 2,
-      maxWidth: 192,
-      rotate: -3,
-    },
-    radius: '62% 38% 55% 45%/48% 60% 40% 52%',
-    box: { left: 10, top: 60, width: 140, height: 130 },
+    id: 'design-skills',
+    image: '/proud/design-skills.webp',
+    alt: 'Three product page designs for the same brief, from the Kombai taste agent',
+    title: 'Taste agent & skills',
+    description: 'Agent with built-in skills and design taste',
+    goal: 'Position Kombai as an agent that understands and makes creative design choices',
+    outcome: '+32% DAU growth',
   },
   {
-    id: 'mindtickle-engineer',
-    lines: ['Product engineer', '& analyst · Mindtickle'],
-    date: 'Mar 2019 – Oct 2023',
-    datePosition: { left: 186, top: 442 },
-    annotation: {
-      text: 'SQL, big data, AWS and stackoverflow-era coding',
-      left: 180,
-      top: 466,
-      maxWidth: 200,
-      rotate: 3,
-    },
-    radius: '40% 60% 48% 52%/58% 42% 56% 44%',
-    box: { left: 178, top: 300, width: 148, height: 130 },
+    id: 'kombai-desktop',
+    image: '/proud/kombai-desktop.webp',
+    alt: 'The Kombai desktop app with projects, an agent chat and a design canvas side by side',
+    title: 'Kombai Desktop',
+    description: 'AI native workspace that specialises in design and coding',
+    goal: 'Improve retention at a time Cursor, Windsurf were launching their own AI coding agents',
+    outcome: '+25% W1 retention',
   },
   {
-    id: 'mindtickle-spm',
-    lines: ['Senior PM,', 'coaching & analytics'],
-    annotation: {
-      text: '2 PMs, 50 devs, 200 enterprise customers',
-      left: 346,
-      top: 2,
-      maxWidth: 200,
-      rotate: -3,
-    },
-    radius: '55% 45% 62% 38%/42% 58% 44% 56%',
-    box: { left: 352, top: 60, width: 144, height: 130 },
+    id: 'kombai-mcp',
+    image: '/proud/kombai-mcp.webp',
+    alt: 'Coding agents that work with Kombai over MCP: ChatGPT, Codex, Claude, Cursor, Antigravity, VS Code and more',
+    title: 'Kombai MCP',
+    description: 'MCP / plugin that exposes Kombai’s taste agent and canvas for other products to connect to',
+    goal: 'Make Kombai work with all developer and design productivity tools',
+    outcome: '+23% DAU growth',
+  },
+  {
+    id: 'kombai-canvas',
+    image: '/proud/kombai-canvas.webp',
+    alt: 'A Kombai canvas holding three catalogue page designs, with the canvas toolbar below',
+    title: 'Kombai Canvas',
+    description: 'An infinite canvas for agents and humans to ideate, design, and, iterate together.',
+    goal: 'Make agents better at design tasks and design-to-code iterations',
+    outcome: 'Becomes users’ default platform to co-work with agents, product gets organic growth via canvas sharing',
+  },
+  {
+    id: 'agent-browser-use',
+    image: '/proud/agent-browser-use.webp',
+    alt: 'Kombai running a local web app in its in-app browser while the agent reports what it built',
+    title: 'Agent browser use',
+    description: 'Agents become able to navigate, read, interact with live pages and debug local apps better',
+    goal: 'Make agents excel at frontend tasks',
+    outcome: 'User interactions / messages jump +65%',
+  },
+  {
+    id: 'design-systems',
+    image: '/proud/design-systems.webp',
+    alt: 'Kombai reading a design system: type specimens, colour swatches and a button',
+    title: 'Design systems',
+    description: 'Kombai',
+    goal: 'Give agents ability to understand existing product’s design language',
+    outcome: '+35% increase in user activation',
+  },
+  {
+    id: 'context-graphs',
+    image: '/proud/context-graphs.webp',
+    alt: 'The Context Graphs settings page in Kombai, in dark mode',
+    title: 'Context graphs',
+    description: 'Gives agents deep context about codebase reusables',
+    goal: 'To make agents aware about users’ local codebase, or external frontend libraries',
+    outcome: 'Fewer code corrections, agents become more token efficient',
   },
   {
     id: 'readiness-index',
-    lines: ['Readiness', 'Index'],
-    annotation: {
-      text: 'New product launch and GTM, tying training to outcomes',
-      left: 522,
-      top: 444,
-      maxWidth: 215,
-      rotate: 3,
-    },
-    radius: '38% 62% 45% 55%/56% 44% 60% 40%',
-    box: { left: 528, top: 300, width: 140, height: 130 },
+    image: '/proud/readiness-index.webp',
+    alt: 'Mindtickle Readiness Index dashboard with seller distribution, competency distribution and an average score of 84.4',
+    title: 'Readiness Index',
+    description: 'Mindtickle',
+    goal: 'Bridge the gap between sales enablement and deal outcomes',
+    outcome: 'Becomes product differentiator, help upsells',
   },
   {
-    id: 'insights-platform',
-    lines: ['Insights', 'platform'],
-    annotation: {
-      text: 'platform for cross teams to build analytics quickly and ship',
-      left: 692,
-      top: 2,
-      maxWidth: 200,
-      rotate: -3,
-    },
-    radius: '58% 42% 38% 62%/44% 56% 48% 52%',
-    box: { left: 700, top: 60, width: 138, height: 130 },
+    id: 'platform-analytics',
+    image: '/proud/platform-analytics.webp',
+    alt: 'Mindtickle analytics cards for scoring performance and module completion over six months',
+    title: 'Platform Analytics',
+    description: 'A modular framework that exposes key analytics platform capabilities for cross teams',
+    goal: 'Make analytics plug-n-play so cross teams can self develop and deliver',
+    outcome: 'Cut cross-team delivery time by 50%.',
   },
   {
-    id: 'kombai',
-    lines: ['Founding PM', 'Kombai'],
-    date: 'Nov 2023 – present',
-    datePosition: { left: 884, top: 442 },
-    current: true,
-    radius: '45% 55% 60% 40%/52% 40% 60% 48%',
-    box: { left: 866, top: 300, width: 150, height: 130 },
-  },
-  {
-    id: 'ai-workflows',
-    lines: ['AI workflows', '& evals'],
-    annotation: {
-      text: 'static + LLM-driven evals, model grading',
-      left: 1000,
-      top: 2,
-      maxWidth: 176,
-      rotate: 3,
-    },
-    radius: '60% 40% 48% 52%/46% 58% 42% 54%',
-    box: { left: 1032, top: 60, width: 140, height: 130 },
+    id: 'reporting-api',
+    image: '/proud/reporting-api.webp',
+    alt: 'Illustration of data flowing from a database through an API into a spreadsheet and a chart',
+    title: 'Reporting API',
+    description: 'Mindtickle',
+    goal: 'Reduce platform analytics dependency and introduce self-serve analytics for customers',
+    outcome: 'Becomes customers’ go-to source for heavy data operations and building custom analytics',
   },
 ]
 

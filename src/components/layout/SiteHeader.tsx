@@ -1,18 +1,79 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import { navLinks, profile } from '../../data/site'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { navLinks } from '../../data/site'
 import { useSectionHref } from '../../hooks/useSectionHref'
 import { cx } from '../../utils/cx'
-import { CloseGlyph, MenuGlyph } from '../icons/SketchIcons'
-import { Grain } from '../ui/Grain'
+import { TopBar } from './TopBar'
 
 const DESKTOP_NAV = '(min-width: 768px)'
+const OPEN_MENU_EVENT = 'site-menu:open'
 
-export function SiteHeader() {
+/** Opens the mobile menu from elsewhere on the page (the home hero has its own menu button). */
+export function openSiteMenu(): void {
+  window.dispatchEvent(new Event(OPEN_MENU_EVENT))
+}
+/** the home hero (`#top`) carries its own top bar, so the header waits until that bar has scrolled away */
+const HERO_BAR_SELECTOR = '#top .cs-top'
+
+interface SiteHeaderProps {
+  /**
+   * Overlay the page instead of taking space above it, hidden while the hero's own top bar
+   * is on screen and sliding in as soon as that bar has scrolled out. Used on the home page.
+   */
+  revealAfterHero?: boolean
+}
+
+export function SiteHeader({ revealAfterHero = false }: SiteHeaderProps) {
   const sectionHref = useSectionHref()
   const [open, setOpen] = useState(false)
+  const [heroInView, setHeroInView] = useState(revealAfterHero)
   const menuId = useId()
+  const barRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
+  /** where focus goes back to when the menu closes: whichever button opened it */
+  const openerRef = useRef<HTMLElement | null>(null)
   const wasOpen = useRef(false)
+
+  // the bar's height depends on the viewport (the desktop nav is stacked and sized in vw), so
+  // `--header-height` — used for scroll offsets and the menu's top — follows the real thing
+  useLayoutEffect(() => {
+    const bar = barRef.current
+    if (!bar) return
+    const root = document.documentElement
+    const sync = () => root.style.setProperty('--header-height', `${Math.round(bar.offsetHeight)}px`)
+    sync()
+    const observer = new ResizeObserver(sync)
+    observer.observe(bar)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--header-height')
+    }
+  }, [])
+
+  useEffect(() => {
+    const onOpen = () => {
+      openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+      setOpen(true)
+    }
+    window.addEventListener(OPEN_MENU_EVENT, onOpen)
+    return () => window.removeEventListener(OPEN_MENU_EVENT, onOpen)
+  }, [])
+
+  useEffect(() => {
+    if (!revealAfterHero) return
+    const heroBar = document.querySelector(HERO_BAR_SELECTOR)
+    if (!heroBar) {
+      // no hero on this page after all: show the header right away
+      const frame = requestAnimationFrame(() => setHeroInView(false))
+      return () => cancelAnimationFrame(frame)
+    }
+    // the moment any of the hero's bar is still visible it stays in charge; once it is fully
+    // above the viewport this bar takes over
+    const observer = new IntersectionObserver(([entry]) => setHeroInView(entry.isIntersecting))
+    observer.observe(heroBar)
+    return () => observer.disconnect()
+  }, [revealAfterHero])
+
+  const hidden = revealAfterHero && heroInView && !open
 
   useEffect(() => {
     const media = window.matchMedia(DESKTOP_NAV)
@@ -27,7 +88,7 @@ export function SiteHeader() {
   useEffect(() => {
     if (!open) {
       document.body.style.overflow = ''
-      if (wasOpen.current) toggleRef.current?.focus()
+      if (wasOpen.current) (openerRef.current ?? toggleRef.current)?.focus()
       wasOpen.current = false
       return
     }
@@ -81,49 +142,28 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-ink/12 bg-bone">
-        <div className="shell flex h-(--header-height) items-end justify-between gap-4 pb-3">
-          <div className="flex min-w-0 items-baseline gap-4">
-            <a
-              href={sectionHref('#top')}
-              aria-label={`${profile.name} — home`}
-              className="sig-mark -mb-[3px] whitespace-nowrap font-script text-[26px] leading-none font-bold tracking-[0.01em] text-ember sm:text-[32px]"
-              onClick={close}
-            >
-              {profile.name}
-            </a>
-            <span className="hidden truncate text-[12px] text-ink-muted md:inline">
-              {profile.role}
-            </span>
-          </div>
-
-          <nav
-            aria-label="Main"
-            className="hidden items-center gap-7 text-[14px] md:flex"
-          >
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={sectionHref(link.href)}
-                className={cx('navlink', link.accent && 'text-ember')}
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-
-          <button
-            ref={toggleRef}
-            type="button"
-            className="-mb-1.5 flex size-11 shrink-0 items-center justify-center text-ink md:hidden"
-            aria-expanded={open}
-            aria-controls={menuId}
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            onClick={() => setOpen((value) => !value)}
-          >
-            {open ? <CloseGlyph /> : <MenuGlyph />}
-          </button>
-        </div>
+      <header
+        ref={barRef}
+        className={cx(
+          'site-bar top-0 z-50',
+          revealAfterHero
+            ? 'fixed inset-x-0 transition-transform duration-300 ease-out motion-reduce:transition-none'
+            : 'sticky',
+          hidden && '-translate-y-full',
+        )}
+        inert={hidden}
+      >
+        <TopBar
+          centered
+          menuOpen={open}
+          menuId={menuId}
+          menuButtonRef={toggleRef}
+          onNavigate={close}
+          onMenuClick={() => {
+            openerRef.current = toggleRef.current
+            setOpen((value) => !value)
+          }}
+        />
       </header>
 
       {open ? (
@@ -132,21 +172,17 @@ export function SiteHeader() {
           role="dialog"
           aria-modal="true"
           aria-label="Menu"
-          className="mobile-nav fixed inset-x-0 top-(--header-height) bottom-0 z-40 overflow-y-auto bg-bone md:hidden"
+          className="site-menu mobile-nav fixed inset-x-0 top-(--header-height) bottom-0 z-40 overflow-y-auto md:hidden"
         >
-          <Grain />
-          <nav
-            aria-label="Mobile"
-            className="shell relative z-[4] flex flex-col gap-1 pt-10"
-          >
+          <nav aria-label="Mobile" className="flex flex-col gap-1 px-5 pt-6">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={sectionHref(link.href)}
                 onClick={close}
                 className={cx(
-                  'flex min-h-11 items-center font-display text-[28px] leading-none font-bold transition-colors hover:text-ember',
-                  link.accent ? 'text-ember' : 'text-ink',
+                  'flex min-h-12 items-center text-[28px] leading-none font-medium tracking-[-0.02em]',
+                  link.accent && 'is-accent',
                 )}
               >
                 {link.label}
