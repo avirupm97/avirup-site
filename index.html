@@ -2,13 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#141413" />
+    <!-- browsers that read SVG icons pick the SVG, which follows light and dark mode; the .ico is for the rest -->
+    <link rel="icon" href="/favicon.ico?v=4" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
+    <meta name="theme-color" content="#a9442e" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Avirup Mukherjee — Founding PM at Kombai. I turn ambitious ideas into products people can actually use."
+      content="Avirup Mukherjee — Founding PM at Kombai, doing product across AI, growth and design."
     />
     <title>Avirup Mukherjee — Founding PM, Kombai</title>
     <link rel="canonical" href="https://avirupmukherjee.cc/" />
@@ -21,21 +23,21 @@
     <meta property="og:title" content="Avirup Mukherjee — Founding PM, Kombai" />
     <meta
       property="og:description"
-      content="Founding PM at Kombai, working across AI agents, growth and platform. I turn ambitious ideas into products people can actually use."
+      content="Founding PM at Kombai, doing product across AI, growth and design. Builder of subbed, an open-source app that keeps track of my reading."
     />
-    <!-- JPEG over PNG: keeps the card near 120 kB so WhatsApp's ~300 kB preview
+    <!-- JPEG over PNG: keeps the card near 70 kB so WhatsApp's ~300 kB preview
          fetch limit is never the reason a link renders without an image. -->
-    <meta property="og:image" content="https://avirupmukherjee.cc/og-image.jpg" />
+    <meta property="og:image" content="https://avirupmukherjee.cc/og-image.jpg?v=4" />
     <meta
       property="og:image:secure_url"
-      content="https://avirupmukherjee.cc/og-image.jpg"
+      content="https://avirupmukherjee.cc/og-image.jpg?v=4"
     />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Avirup Mukherjee — Founding PM, Kombai. AI agents, Growth, Platform."
+      content="Avirup Mukherjee’s felt-puppet character waving and saying hi, beside: Hi, I am Avirup. Let’s chat! X @slizeravi, linkedin.com/in/avirupm97, avirup.m97@gmail.com, avirupmukherjee.cc"
     />
 
     <!-- Twitter / X -->
@@ -45,18 +47,27 @@
     <meta name="twitter:title" content="Avirup Mukherjee — Founding PM, Kombai" />
     <meta
       name="twitter:description"
-      content="Founding PM at Kombai, working across AI agents, growth and platform. I turn ambitious ideas into products people can actually use."
+      content="Founding PM at Kombai, doing product across AI, growth and design. Builder of subbed, an open-source app that keeps track of my reading."
     />
-    <meta name="twitter:image" content="https://avirupmukherjee.cc/og-image.jpg" />
+    <meta name="twitter:image" content="https://avirupmukherjee.cc/og-image.jpg?v=4" />
     <meta
       name="twitter:image:alt"
-      content="Avirup Mukherjee — Founding PM, Kombai. AI agents, Growth, Platform."
+      content="Avirup Mukherjee’s felt-puppet character waving and saying hi, beside: Hi, I am Avirup. Let’s chat! X @slizeravi, linkedin.com/in/avirupm97, avirup.m97@gmail.com, avirupmukherjee.cc"
     />
     <link
       rel="preload"
       as="image"
       href="/hero/frames/f185.webp"
       type="image/webp"
+      media="(min-width: 768px)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="/hero/face-up.webp"
+      type="image/webp"
+      media="(max-width: 767px)"
       fetchpriority="high"
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -64,10 +75,10 @@
     <link
       rel="preload"
       as="style"
-      href="https://fonts.googleapis.com/css2?family=Philosopher:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600&family=Dancing+Script:wght@600;700&family=Instrument+Serif:ital@0;1&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap"
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Philosopher:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600&family=Dancing+Script:wght@600;700&family=Instrument+Serif:ital@0;1&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap"
       rel="stylesheet"
     />
   </head>

@@ -1,0 +1,125 @@
+/* the honeycomb field: bubbles are placed every frame by ProductsPlayed */
+.pp-field {
+  height: clamp(480px, 48vw, 680px);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pp-field.is-dragging {
+  cursor: grabbing;
+}
+.pp-field:focus-visible {
+  outline: none;
+}
+
+.pp-tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 88px;
+  height: 88px;
+  margin: -44px 0 0 -44px;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+/* the visible bubble; it drifts a pixel or so on its own, on the compositor */
+.pp-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  animation: pp-float var(--pp-float-duration, 6s) ease-in-out var(--pp-float-delay, 0s) infinite;
+}
+@keyframes pp-float {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(1.5px, -1px);
+  }
+  50% {
+    transform: translate(0, 1.5px);
+  }
+  75% {
+    transform: translate(-1.5px, -0.5px);
+  }
+}
+.pp-field.is-dragging .pp-disc,
+.pp-tile.is-pinned .pp-disc {
+  animation-play-state: paused;
+}
+/* a hairline so ink-coloured discs still read against the ink section */
+.pp-disc::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(251 250 247 / 0.14);
+  pointer-events: none;
+}
+.pp-tile img {
+  width: 46%;
+  height: 46%;
+  object-fit: contain;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.pp-tile[data-fit='cover'] img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pp-tile[data-fit='pad'] img {
+  width: 52%;
+  height: 52%;
+}
+
+/* rings sit outside the disc, so they are drawn with outline rather than the clipped shadow */
+.pp-tile.is-hover .pp-disc {
+  outline: 1px solid rgb(251 250 247 / 0.35);
+}
+.pp-tile.is-pinned .pp-disc {
+  outline: 2px solid var(--color-paper);
+  outline-offset: 2px;
+}
+.pp-tile.is-focus .pp-disc {
+  outline: 2px solid var(--color-ember);
+  outline-offset: 3px;
+}
+
+.pp-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.pp-name.is-on {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-tile img,
+  .pp-name {
+    transition: none;
+  }
+  .pp-disc {
+    animation: none;
+  }
+}

@@ -44,7 +44,7 @@ function BlogCard({ study, index }: { study: CaseStudy; index: number }) {
           <p className="text-[12px] font-medium tracking-[0.16em] text-ember uppercase">
             {study.domain}
           </p>
-          <h3 className="mt-2 font-display text-[20px] leading-snug font-bold">
+          <h3 className="mt-2 font-display text-[20px] leading-snug font-medium tracking-[-0.01em]">
             {study.title}
           </h3>
           {study.tagline ? (
@@ -75,7 +75,7 @@ export function Blogs() {
       <div className="shell relative z-[4]">
         <SectionHeading>{blogSection.title}</SectionHeading>
 
-        <div className="mt-14 grid grid-cols-1 items-stretch gap-7 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="h-scroll is-stretch mt-14 grid grid-cols-1 items-stretch gap-7 sm:grid-cols-2 lg:grid-cols-3">
           {caseStudies.map((study, index) => (
             <BlogCard key={study.slug} study={study} index={index} />
           ))}

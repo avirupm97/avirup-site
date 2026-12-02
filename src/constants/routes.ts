@@ -37,7 +37,7 @@ export function casePath(slug: CaseSlug): string {
  */
 export const HOME_ONLY_SECTIONS: readonly string[] = [
   '#top',
-  '#route',
+  '#proud',
   '#work',
   '#notes',
 ]

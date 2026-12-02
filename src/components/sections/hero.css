@@ -33,6 +33,8 @@
   right: 0;
   height: 100%;
   aspect-ratio: 960 / 901;
+  /* pushed right to leave the left side for the intro */
+  translate: 16% 0;
   z-index: 0;
   -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 22%);
   mask-image: linear-gradient(to right, transparent 0%, #000 22%);
@@ -66,249 +68,179 @@
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-/* top bar: name · role · stacked serif nav */
+/* top bar (TopBar), laid over the hero */
 .cs-top {
   position: absolute;
   top: clamp(12px, 2.6vh, 40px);
   left: clamp(12px, 3.2vw, 72px);
   right: clamp(12px, 3.2vw, 72px);
-  z-index: 5;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: start;
-  font-size: clamp(10px, 0.9vw, 17px);
-}
-.cs-logo {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6em;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.cs-logo svg {
-  width: 0.92em;
-  height: 0.92em;
-  opacity: 0.8;
-}
-.cs-role {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6em;
-  color: rgba(255, 246, 242, 0.85);
-}
-.cs-role i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--cs-accent);
-  box-shadow: 0 0 0 3px rgba(255, 217, 201, 0.2);
-}
-.cs-nav {
-  justify-self: end;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.18em;
-  margin-top: -0.25em;
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-size: clamp(15px, 1.15vw, 24px);
-  line-height: 1.15;
-}
-.cs-nav a {
-  color: rgba(255, 246, 242, 0.72);
-  transition: color 0.2s ease;
-}
-.cs-nav a:hover {
-  color: var(--cs-fg);
-}
-.cs-nav a.is-accent {
-  color: var(--cs-accent);
-}
-.cs-nav a.is-accent:hover {
-  color: #fff;
+  z-index: 6;
 }
 
-/* conversation */
-.cs-chat {
+/* intro copy, left of the character */
+.cs-intro {
   position: absolute;
   z-index: 5;
   left: clamp(16px, 6vw, 132px);
   top: 50%;
   transform: translateY(-50%);
-  width: min(720px, 40vw);
+  width: min(640px, 40vw);
+  font-size: clamp(14px, 1.15vw, 22px);
+  line-height: 1.6;
+  letter-spacing: -0.005em;
 }
-.cs-line {
-  font-size: clamp(12px, 1.45vw, 30px);
-  line-height: 1.42;
-  letter-spacing: -0.01em;
+.cs-intro p + p {
+  margin-top: 1.1em;
+}
+/* the greeting leads, set well above the paragraphs under it */
+.cs-intro p:first-child {
+  font-size: 2.2em;
+  line-height: 1.1;
   font-weight: 500;
-  transition:
-    opacity 0.6s ease,
-    filter 0.6s ease;
+  letter-spacing: -0.025em;
+  color: var(--cs-fg);
 }
-.cs-line + .cs-line {
-  margin-top: 4px;
+.cs-intro p:last-of-type {
+  color: rgba(255, 246, 242, 0.8);
 }
-.cs-line.is-old {
-  opacity: 0.32;
-  filter: blur(1.4px);
+.cs-link {
+  color: var(--cs-fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgba(255, 246, 242, 0.45);
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 0.2s ease;
 }
-.cs-line.is-older {
-  opacity: 0.16;
-  filter: blur(2.4px);
-}
-.cs-caret {
-  display: inline-block;
-  width: 2px;
-  height: 1.05em;
-  margin-left: 2px;
-  vertical-align: -0.15em;
-  background: var(--cs-fg);
+.cs-link:hover {
+  text-decoration-color: currentColor;
 }
 
-.cs-chips {
-  margin-top: clamp(14px, 3vh, 40px);
+/* see my work / get in touch, under the intro */
+.cs-ctas {
   display: flex;
-  flex-wrap: wrap;
-  gap: clamp(6px, 0.55vw, 12px);
-  max-width: min(660px, 100%);
+  gap: 12px;
+  margin-top: 2em;
 }
-.cs-chip {
-  display: inline-flex;
+.cs-cta {
+  display: flex;
   align-items: center;
-  gap: 0.5em;
-  padding: 0.56em 1.04em;
+  justify-content: center;
+  height: 3.1em;
+  padding: 0 1.75em;
   border-radius: 999px;
-  background: rgba(255, 246, 242, 0.94);
-  color: #5a1114;
-  font: inherit;
-  font-size: clamp(10px, 0.9vw, 17px);
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    background 0.2s,
-    transform 0.2s,
-    box-shadow 0.2s;
-}
-.cs-chip:hover {
-  background: #fff;
-  transform: translateY(-1px);
-}
-.cs-chip.is-outline {
-  background: transparent;
   color: var(--cs-fg);
-  box-shadow: inset 0 0 0 1px rgba(255, 246, 242, 0.55);
+  font-size: clamp(14px, 0.95vw, 17px);
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px rgba(255, 246, 242, 0.42);
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
-.cs-chip.is-outline:hover {
+.cs-cta:hover {
+  box-shadow: inset 0 0 0 1px var(--cs-fg);
+}
+.cs-cta:active {
   box-shadow: inset 0 0 0 1px #fff;
 }
-.cs-chip u {
-  text-underline-offset: 2px;
+.cs-cta.is-primary {
+  background: var(--cs-fg);
+  color: #8f3823;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  box-shadow: none;
 }
-.cs-chip svg {
-  width: 0.92em;
-  height: 0.92em;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .cs-caret {
-    animation: cs-blink 1s steps(1) infinite;
-  }
-  .cs-chips .cs-chip {
-    opacity: 0;
-    transform: translateY(8px);
-    animation: cs-chip 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
-    animation-play-state: paused;
-  }
-  .cs.is-ready .cs-chips .cs-chip {
-    animation-play-state: running;
-  }
-  .cs-chips .cs-chip:nth-child(2) { animation-delay: 0.08s; }
-  .cs-chips .cs-chip:nth-child(3) { animation-delay: 0.16s; }
-  .cs-chips .cs-chip:nth-child(4) { animation-delay: 0.24s; }
-  .cs-chips .cs-chip:nth-child(5) { animation-delay: 0.32s; }
-}
-@keyframes cs-blink {
-  50% { opacity: 0; }
-}
-@keyframes cs-chip {
-  to { opacity: 1; transform: translateY(0); }
+.cs-cta.is-primary:hover,
+.cs-cta.is-primary:active {
+  background: #fff;
 }
 
-/* bottom strip */
-.cs-foot {
-  position: absolute;
-  left: clamp(12px, 3.2vw, 72px);
-  right: clamp(12px, 3.2vw, 72px);
-  bottom: clamp(12px, 2.6vh, 40px);
-  z-index: 5;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
-  font-size: clamp(9.5px, 0.8vw, 15px);
-  color: rgba(255, 246, 242, 0.7);
-}
-.cs-foot b {
-  color: var(--cs-fg);
-  font-weight: 500;
-}
-.cs-social {
-  display: flex;
-  gap: 1.5em;
-}
-.cs-social a:hover {
-  color: #fff;
-}
-
-/* phones: conversation on top, the character below it */
+/* phones: intro and CTAs on top, a still of his face looking up at them along the bottom edge */
 @media (max-width: 767px) {
-  .cs-top {
-    top: 18px;
-    left: 20px;
-    right: 20px;
-    grid-template-columns: 1fr auto;
-    font-size: 14px;
-  }
-  .cs-role {
-    display: none;
-  }
-  .cs-nav {
-    font-size: 18px;
-  }
-  .cs-chat {
-    top: 128px;
-    left: 20px;
-    right: 20px;
-    width: auto;
-    transform: none;
-  }
-  .cs-line {
-    font-size: 17px;
-  }
-  .cs-chip {
-    font-size: 13px;
-  }
-  .cs-char {
-    right: auto;
-    left: 50%;
-    translate: -50% 0;
-    height: 48%;
-    /* fade the frame's own backdrop into the page at its top edge */
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%);
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 12%);
+  .cs {
+    height: auto;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    /* ends on the face frame's own top colour, so nothing shows where the frame begins */
+    background: linear-gradient(180deg, #933914 0%, #a1421a 56%);
   }
   .cs-vignette {
     background: linear-gradient(to bottom, rgba(70, 10, 12, 0.3), transparent 55%);
   }
-  .cs-foot {
+  .cs-top {
+    top: 20px;
     left: 20px;
     right: 20px;
-    bottom: 16px;
-    font-size: 12px;
   }
-  .cs-foot-note {
-    display: none;
+
+  .cs-intro {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: auto;
+    transform: none;
+    margin-top: 78px;
+    padding: 0 20px 8px;
+    font-size: 13.5px;
+    line-height: 1.62;
+    letter-spacing: 0;
+  }
+  .cs-intro p,
+  .cs-intro p:last-of-type {
+    color: rgba(255, 246, 242, 0.9);
+  }
+  .cs-intro p + p {
+    margin-top: 14px;
+  }
+  .cs-intro p:first-child {
+    font-size: 30px;
+    line-height: 1.15;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    color: var(--cs-fg);
+  }
+
+  .cs-ctas {
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .cs-cta {
+    flex: 1;
+    height: 44px;
+    padding: 0;
+    font-size: 14px;
+  }
+
+  /* full width along the bottom, cut at the neck; the box carries the frame's own backdrop
+     colours so the photo has no edge, and both fade in at the top */
+  .cs-face {
+    position: relative;
+    z-index: 1;
+    margin-top: auto;
+    margin-bottom: -16.3vw;
+    width: 100%;
+    aspect-ratio: 560 / 640;
+    background: linear-gradient(
+      180deg,
+      #a1421a 0%,
+      #aa4720 10%,
+      #b14c27 20%,
+      #b74f29 30%,
+      #ba532c 40%,
+      #bc542d 50%,
+      #c0562e 60%,
+      #c45a31 70%,
+      #c85d32 80%,
+      #ca5f34 90%,
+      #cb6035 100%
+    );
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 48px);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 48px);
+  }
+  .cs-face img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 }

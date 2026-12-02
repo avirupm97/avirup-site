@@ -17,7 +17,7 @@ export interface TapePlacement {
 }
 
 /** Which Launches tab a launch is listed under. */
-export type LaunchCategory = 'agent-skill' | 'product-surface'
+export type LaunchCategory = 'agent-skill' | 'product-surface' | 'ai-benchmark'
 
 /** A product launch, shown as its announcement tweet. */
 export interface Launch {
@@ -28,33 +28,24 @@ export interface Launch {
   category: LaunchCategory
   /** optional label shown above the embed */
   product?: string
+  /** account that posted it, when not the default (`workSection.handle`); used for the fallback link */
+  handle?: string
 }
 
-export interface CareerAnnotation {
-  text: string
-  left: number
-  top: number
-  maxWidth: number
-  rotate: number
-}
-
-export interface CareerMilestone {
+/** A card in the "Work I'm proud of" rack. */
+export interface ProudWorkItem {
   id: string
-  /** each entry renders on its own line inside the blob */
-  lines: string[]
-  date?: string
-  /** position of the date label in the map's design space (`careerSection.mapSize`) */
-  datePosition?: { left: number; top: number }
-  annotation?: CareerAnnotation
-  /** the current role is filled instead of outlined */
-  current?: boolean
-  /** organic border-radius that gives the blob its hand-drawn feel */
-  radius: string
-  /**
-   * placement in the map's design space (`careerSection.mapSize`). The map
-   * renders fluid, so these are converted to percentages at render time.
-   */
-  box: { left: number; top: number; width: number; height: number }
+  /** 16:10 landscape image, at least 1280 × 800 */
+  image: string
+  alt: string
+  /** card heading, one line */
+  title: string
+  /** what it is, one line */
+  description: string
+  /** what it set out to do */
+  goal: string
+  /** what came of it */
+  outcome: string
 }
 
 export type ContactIcon = 'mail' | 'linkedin' | 'x'
@@ -63,4 +54,15 @@ export interface ContactLink {
   label: string
   href: string
   icon: ContactIcon
+}
+
+/** one bubble in the "Products I've played with" honeycomb */
+export interface Product {
+  name: string
+  /** path under `public/` */
+  logo: string
+  /** disc colour behind the logo */
+  bg: string
+  /** `mark`: a brand mark centred on its colour; `cover`: an app icon filling the disc; `pad`: a transparent icon centred on paper */
+  fit: 'mark' | 'cover' | 'pad'
 }

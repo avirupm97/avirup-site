@@ -12,7 +12,7 @@ export function SectionHeading({ children, className }: SectionHeadingProps) {
     <h2
       data-reveal
       className={cx(
-        'font-display text-[clamp(30px,4vw,40px)] leading-[1.08] font-bold',
+        'font-display text-[clamp(30px,4vw,40px)] leading-[1.08] font-medium tracking-[-0.015em]',
         className,
       )}
     >

@@ -1,21 +1,19 @@
-import { useRef, useState } from 'react'
-import type { KeyboardEvent, MouseEvent } from 'react'
-import { EmbeddedTweet, TweetSkeleton, useTweet } from 'react-tweet'
+import { Component, lazy, Suspense, useRef, useState } from 'react'
+import type { KeyboardEvent, MouseEvent, ReactNode } from 'react'
+import { TweetSkeleton } from 'react-tweet'
 import { launches, workSection } from '../../data/site'
+import { useNearViewport } from '../../hooks/useNearViewport'
 import posthog from '../../posthog'
 import type { Launch, LaunchCategory } from '../../types/site'
 import { cx } from '../../utils/cx'
 import { CardArrow } from '../icons/SketchIcons'
 import { SectionHeading } from '../ui/SectionHeading'
+import { TweetFallback } from './TweetFallback'
 
 type LaunchTab = (typeof workSection.tabs)[number]
 
 const tabId = (category: LaunchCategory) => `launches-tab-${category}`
 const panelId = (category: LaunchCategory) => `launches-panel-${category}`
-
-function tweetUrl(launch: Launch) {
-  return `https://x.com/${workSection.handle}/status/${launch.tweetId}`
-}
 
 /**
  * Every link inside an embed (the tweet itself, its media, author, replies)
@@ -28,40 +26,32 @@ function trackTweetOpened(launch: Launch, event: MouseEvent<HTMLElement>) {
   })
 }
 
-/** Shown when the tweet was deleted or its data could not be fetched. */
-function TweetFallback({ launch }: { launch: Launch }) {
-  return (
-    <a
-      href={tweetUrl(launch)}
-      target="_blank"
-      rel="noreferrer"
-      className="paper rowlink flex items-center justify-between gap-4 px-6 py-5 text-ember"
-    >
-      <span className="text-[15px] text-ink">
-        {launch.product
-          ? `Read the ${launch.product} launch on X`
-          : 'Read this launch on X'}
-      </span>
-      <CardArrow />
-    </a>
-  )
-}
+/** react-tweet is the biggest dependency, so it loads as its own chunk when first needed */
+const LaunchTweet = lazy(() => import('./LaunchTweet'))
 
-function LaunchTweet({ launch }: { launch: Launch }) {
-  const { data, error, isLoading } = useTweet(launch.tweetId)
+/** If the embed's chunk fails to load (offline, or a deploy replaced it), link to the tweet instead. */
+class EmbedBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
 
-  if (isLoading) return <TweetSkeleton />
-  if (error || !data) return <TweetFallback launch={launch} />
-  return <EmbeddedTweet tweet={data} />
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children
+  }
 }
 
 function LaunchCard({
   launch,
   index,
   reveal,
+  load,
 }: {
   launch: Launch
   index: number
+  /** fetch and embed the tweet; until then a skeleton holds its place */
+  load: boolean
   /**
    * `useScrollReveal` only observes elements present on mount, so cards
    * added later by "show all" skip the reveal instead of staying hidden.
@@ -80,7 +70,15 @@ function LaunchCard({
           {launch.product}
         </p>
       ) : null}
-      <LaunchTweet launch={launch} />
+      {load ? (
+        <EmbedBoundary fallback={<TweetFallback launch={launch} />}>
+          <Suspense fallback={<TweetSkeleton />}>
+            <LaunchTweet launch={launch} />
+          </Suspense>
+        </EmbedBoundary>
+      ) : (
+        <TweetSkeleton />
+      )}
     </article>
   )
 }
@@ -89,10 +87,12 @@ function LaunchPanel({
   tab,
   items,
   active,
+  load,
 }: {
   tab: LaunchTab
   items: Launch[]
   active: boolean
+  load: boolean
 }) {
   const [showAll, setShowAll] = useState(false)
 
@@ -118,7 +118,7 @@ function LaunchPanel({
     >
       <div
         data-theme="light"
-        className="launch-embeds columns-1 gap-8 md:columns-2 xl:columns-3"
+        className="launch-embeds h-scroll columns-1 gap-8 md:columns-2 xl:columns-3"
       >
         {visible.map((launch, index) => (
           <LaunchCard
@@ -126,6 +126,7 @@ function LaunchPanel({
             launch={launch}
             index={index}
             reveal={index < workSection.initialCount}
+            load={load}
           />
         ))}
       </div>
@@ -157,7 +158,11 @@ export function Launches() {
     .filter(({ items }) => items.length > 0)
 
   const [activeId, setActiveId] = useState(tabs[0]?.tab.id)
+  // tweets are fetched once the section is about to be seen, and only for tabs that have been opened
+  const [openedIds, setOpenedIds] = useState<ReadonlySet<LaunchCategory | undefined>>(() => new Set([activeId]))
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const sectionRef = useRef<HTMLElement>(null)
+  const near = useNearViewport(sectionRef, '400px 0px')
 
   if (tabs.length === 0) return null
 
@@ -165,6 +170,7 @@ export function Launches() {
     const { tab } = tabs[index]
     if (tab.id === activeId) return
     setActiveId(tab.id)
+    setOpenedIds((ids) => new Set(ids).add(tab.id))
     posthog.capture('launches_tab_selected', { tab: tab.id })
   }
 
@@ -182,6 +188,7 @@ export function Launches() {
 
   return (
     <section
+      ref={sectionRef}
       id="work"
       className="relative w-full border-t border-ink/12 py-24 scroll-mt-(--header-height)"
     >
@@ -189,12 +196,6 @@ export function Launches() {
         <SectionHeading className="max-w-[24ch]">
           {workSection.title}
         </SectionHeading>
-        <p
-          data-reveal
-          className="mt-4 max-w-[52ch] text-[17px] leading-[1.65] text-ink-muted"
-        >
-          {workSection.subtitle}
-        </p>
 
         <div
           role="tablist"
@@ -245,6 +246,7 @@ export function Launches() {
               tab={tab}
               items={items}
               active={tab.id === activeId}
+              load={near && openedIds.has(tab.id)}
             />
           ))}
         </div>

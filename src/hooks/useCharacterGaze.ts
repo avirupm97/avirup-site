@@ -21,13 +21,21 @@ const MIN_STEP = 0.4
 const MAX_STEP = 2.4
 /** loading frames in parallel */
 const CONCURRENCY = 4
+/** longest the frames wait for the page to go idle before loading anyway */
+const IDLE_TIMEOUT = 2500
+
+function whenIdle(callback: () => void) {
+  if ('requestIdleCallback' in window) window.requestIdleCallback(callback, { timeout: IDLE_TIMEOUT })
+  else setTimeout(callback, 1200)
+}
 
 type Goal = number | 'eye'
 
-function loadImage(url: string): Promise<HTMLImageElement | null> {
+function loadImage(url: string, priority: 'high' | 'low' = 'high'): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const image = new Image()
     image.decoding = 'async'
+    image.fetchPriority = priority
     image.src = url
     image.decode().then(
       () => resolve(image),
@@ -44,12 +52,15 @@ function loadImage(url: string): Promise<HTMLImageElement | null> {
  * arrived, or while the hero is off screen. With reduced motion, or on touch, he stays still.
  *
  * Calls `onReady` once the first frame is on the canvas, so the poster image can step aside.
+ * While `enabled` is false (the character isn't on the page) nothing loads.
  */
 export function useCharacterGaze(
   { rootRef, boxRef, canvasRef }: CharacterGazeRefs,
   onReady: () => void,
+  enabled = true,
 ): void {
   useEffect(() => {
+    if (!enabled) return
     const root = rootRef.current
     const box = boxRef.current
     const canvas = canvasRef.current
@@ -245,6 +256,7 @@ export function useCharacterGaze(
 
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType === 'touch') return
+      startLoading()
       const time = event.timeStamp || performance.now()
       if (lastX !== null && time > lastTime) {
         speed = speed * 0.4 + (Math.abs(event.clientX - lastX) / (time - lastTime)) * 0.6
@@ -276,6 +288,7 @@ export function useCharacterGaze(
 
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
+      if (visible) pump()
       if (!visible && raf) {
         cancelAnimationFrame(raf)
         raf = 0
@@ -285,8 +298,40 @@ export function useCharacterGaze(
     })
     observer.observe(root)
 
-    // the first pose first, then the rest of the loop coarse to fine, so he can move before every frame is in
+    // the first pose first. The rest of the loop (5–6 MB) waits until the page has loaded and gone
+    // idle, or the cursor moves over him, so it never competes with what's on screen; then it comes in
+    // coarse to fine, so he can move before every frame is in, and pauses while he's scrolled away
     const start = at(rest)
+    const order: number[] = []
+    const seen = new Set([start])
+    for (const step of [16, 8, 4, 2, 1]) {
+      for (let i = 0; i < n; i += step) {
+        if (!seen.has(i)) {
+          seen.add(i)
+          order.push(i)
+        }
+      }
+    }
+    let loading = false
+    let next = 0
+    let inFlight = 0
+    function pump() {
+      while (loading && visible && !disposed && inFlight < CONCURRENCY && next < order.length) {
+        const index = order[next++]
+        inFlight++
+        loadImage(frameUrl(ring[index]), 'low').then((frameImage) => {
+          if (frameImage) images[index] = frameImage
+          inFlight--
+          pump()
+        })
+      }
+    }
+    function startLoading() {
+      if (loading || !ready) return
+      loading = true
+      pump()
+    }
+
     loadImage(frameUrl(rest)).then((image) => {
       if (disposed || !image) return
       images[start] = image
@@ -294,32 +339,8 @@ export function useCharacterGaze(
       draw()
       ready = true
       onReady()
-
-      const order: number[] = []
-      const seen = new Set([start])
-      for (const step of [16, 8, 4, 2, 1]) {
-        for (let i = 0; i < n; i += step) {
-          if (!seen.has(i)) {
-            seen.add(i)
-            order.push(i)
-          }
-        }
-      }
-
-      let next = 0
-      let inFlight = 0
-      const pump = () => {
-        while (!disposed && inFlight < CONCURRENCY && next < order.length) {
-          const index = order[next++]
-          inFlight++
-          loadImage(frameUrl(ring[index])).then((frameImage) => {
-            if (frameImage) images[index] = frameImage
-            inFlight--
-            pump()
-          })
-        }
-      }
-      pump()
+      if (document.readyState === 'complete') whenIdle(startLoading)
+      else window.addEventListener('load', () => whenIdle(startLoading), { once: true })
     })
 
     return () => {
@@ -330,5 +351,5 @@ export function useCharacterGaze(
       root.removeEventListener('pointerleave', onPointerLeave)
       window.removeEventListener('resize', onResize)
     }
-  }, [rootRef, boxRef, canvasRef, onReady])
+  }, [rootRef, boxRef, canvasRef, onReady, enabled])
 }
