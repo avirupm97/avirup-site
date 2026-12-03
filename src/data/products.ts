@@ -1,7 +1,7 @@
 import type { Product } from '../types/site'
 
 export const productsSection = {
-  title: 'Products I’ve played with',
+  title: 'Products I love to talk about',
 } as const
 
 const PAPER = '#fbfaf7'
