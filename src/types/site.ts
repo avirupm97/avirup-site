@@ -26,8 +26,8 @@ export interface Launch {
   /** numeric id from `x.com/<handle>/status/<id>` */
   tweetId: string
   category: LaunchCategory
-  /** optional label shown above the embed */
-  product?: string
+  /** heading shown above the embed */
+  product: string
   /** account that posted it, when not the default (`workSection.handle`); used for the fallback link */
   handle?: string
 }

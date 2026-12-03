@@ -2,7 +2,8 @@
 .pp-field {
   height: clamp(480px, 48vw, 680px);
   cursor: grab;
-  touch-action: pan-y;
+  /* a swipe on the field pans the honeycomb; the script hands it to the page past the lattice's edge */
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }

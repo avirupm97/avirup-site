@@ -1,14 +1,17 @@
+import { useCallback, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { casePath } from '../../constants/routes'
 import type { CaseSlug } from '../../constants/routes'
 import { caseStudies } from '../../data/cases'
 import { blogSection } from '../../data/site'
+import { useScrollRow } from '../../hooks/useScrollRow'
 import posthog from '../../posthog'
 import type { CaseStudy } from '../../types/case'
 import type { TapePlacement } from '../../types/site'
 import { CardArrow } from '../icons/SketchIcons'
 import { Grain } from '../ui/Grain'
 import { PaperCard } from '../ui/PaperCard'
+import { RowArrows } from '../ui/RowArrows'
 import { SectionHeading } from '../ui/SectionHeading'
 
 /**
@@ -63,7 +66,12 @@ function BlogCard({ study, index }: { study: CaseStudy; index: number }) {
   )
 }
 
+const ROW_ID = 'blogs-row'
+
 export function Blogs() {
+  const rowRef = useRef<HTMLDivElement>(null)
+  const { edges, measure, step } = useScrollRow(useCallback(() => rowRef.current, []))
+
   if (caseStudies.length === 0) return null
 
   return (
@@ -73,9 +81,17 @@ export function Blogs() {
     >
       <Grain />
       <div className="shell relative z-[4]">
-        <SectionHeading>{blogSection.title}</SectionHeading>
+        <div className="flex items-end justify-between gap-6">
+          <SectionHeading>{blogSection.title}</SectionHeading>
+          <RowArrows edges={edges} onStep={step} controls={ROW_ID} noun="posts" />
+        </div>
 
-        <div className="h-scroll is-stretch mt-14 grid grid-cols-1 items-stretch gap-7 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          ref={rowRef}
+          id={ROW_ID}
+          className="card-row h-scroll is-stretch mt-10"
+          onScroll={measure}
+        >
           {caseStudies.map((study, index) => (
             <BlogCard key={study.slug} study={study} index={index} />
           ))}
