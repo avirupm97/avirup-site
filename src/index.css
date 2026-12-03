@@ -335,9 +335,8 @@
 /* ------------------------------------------------------------------ *
  * Phones: a row of cards that scrolls sideways (Blogs, Launches)
  *
- * Unlayered so it outranks the grid / column utilities the same
- * element carries for wider screens. The row runs to the screen edge
- * and the next card peeks in, so it reads as scrollable.
+ * The row runs to the screen edge and the next card peeks in, so it
+ * reads as scrollable.
  * ------------------------------------------------------------------ */
 @media (max-width: 767px) {
   .h-scroll {
@@ -360,10 +359,51 @@
   .h-scroll.is-stretch {
     align-items: stretch;
   }
+  /* a flex item only stretches while its height is auto, so `h-full` cards would stay short */
+  .h-scroll.is-stretch > * {
+    height: auto;
+  }
   .h-scroll > * {
     flex: 0 0 84%;
     min-width: 0;
     margin-bottom: 0;
     scroll-snap-align: start;
+  }
+}
+
+/* Launches and Blogs stay one sideways row on wider screens too, inside
+ * the shell, sized so part of the next card shows past the last full one. */
+@media (min-width: 768px) {
+  .card-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 32px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    /* room for card tilt, tape and shadow, which the scroller would otherwise clip */
+    margin-inline: -14px;
+    padding: 14px 14px 22px;
+    scroll-padding-inline: 14px;
+    scrollbar-width: none;
+  }
+  .card-row::-webkit-scrollbar {
+    display: none;
+  }
+  .card-row.is-stretch {
+    align-items: stretch;
+  }
+  .card-row.is-stretch > * {
+    height: auto;
+  }
+  .card-row > * {
+    flex: 0 0 calc((100% - 32px) / 2.25);
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+}
+@media (min-width: 1280px) {
+  .card-row > * {
+    flex-basis: calc((100% - 64px) / 3.3);
   }
 }

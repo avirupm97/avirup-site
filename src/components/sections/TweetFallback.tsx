@@ -16,9 +16,7 @@ export function TweetFallback({ launch }: { launch: Launch }) {
       className="paper rowlink flex items-center justify-between gap-4 px-6 py-5 text-ember"
     >
       <span className="text-[15px] text-ink">
-        {launch.product
-          ? `Read the ${launch.product} launch on X`
-          : 'Read this launch on X'}
+        Read the {launch.product} launch on X
       </span>
       <CardArrow />
     </a>

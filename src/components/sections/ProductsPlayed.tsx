@@ -102,7 +102,19 @@ export function ProductsPlayed() {
     let pinned: Tile | null = null
     let focusIdx = -1
     let dragging = false
-    let down: { x: number; y: number; px: number; py: number; t: number; id: number } | null = null
+    // x/y are field units for the tap test; cx/cy are screen px, so a page scroll mid-swipe doesn't count as drag
+    let down: {
+      x: number
+      y: number
+      cx: number
+      cy: number
+      px: number
+      t: number
+      id: number
+      touch: boolean
+    } | null = null
+    // page scroll speed (px per frame) carried out of a swipe that ran past the lattice's edge
+    let pageVel = 0
     // whether a hover swell is still easing in or out
     let swelling = false
     const shown = { text: '', width: 0, height: 0, transform: '', on: false }
@@ -299,9 +311,32 @@ export function ProductsPlayed() {
       if (idx >= 0) tiles[idx].el.classList.add('is-focus')
     }
 
+    // the page keeps gliding briefly after a swipe that ended by scrolling it, like a native flick
+    const glidePage = () => {
+      if (Math.abs(pageVel) < 0.5) {
+        stopPage()
+        return
+      }
+      window.scrollBy({ top: pageVel, behavior: 'instant' })
+      pageVel *= 0.95
+    }
+    const stopPage = () => {
+      pageVel = 0
+      gsap.ticker.remove(glidePage)
+    }
+
     const onDown = (e: PointerEvent) => {
       const p = local(e)
-      down = { x: p.x, y: p.y, px: drag.x, py: drag.y, t: performance.now(), id: e.pointerId }
+      down = {
+        x: p.x,
+        y: p.y,
+        cx: e.clientX,
+        cy: e.clientY,
+        px: drag.x,
+        t: performance.now(),
+        id: e.pointerId,
+        touch: e.pointerType !== 'mouse',
+      }
       vel.x = vel.y = 0
       gsap.killTweensOf(drag)
     }
@@ -309,19 +344,35 @@ export function ProductsPlayed() {
       const p = local(e)
       needsLayout = true
       if (down && down.id === e.pointerId) {
-        const dx = p.x - down.x
-        const dy = p.y - down.y
-        if (!dragging && Math.hypot(dx, dy) > 6) {
+        if (!dragging && Math.hypot(p.x - down.x, p.y - down.y) > 6) {
           dragging = true
           field.classList.add('is-dragging')
           // synthetic events have no live pointer to capture
           if (e.isTrusted) field.setPointerCapture(e.pointerId)
+          // count the drag from here, so the threshold doesn't make the field jump
+          down.cx = e.clientX
+          down.cy = e.clientY
+          down.px = drag.x
         }
         if (dragging) {
           const now = performance.now()
           const dt = Math.max(1, now - down.t)
-          const nx = down.px + dx
-          const ny = down.py + dy
+          const nx = down.px + (e.clientX - down.cx) / unit
+          // vertical is taken step by step, so part of a step can go to the page instead
+          let ny = drag.y + (e.clientY - down.cy) / unit
+          down.cy = e.clientY
+          let pageStep = 0
+          if (down.touch) {
+            // once the lattice's top or bottom row is in view, the rest of the swipe scrolls the page
+            const y = drift.y + ny
+            const over = y - Math.max(-BOUND.y, Math.min(BOUND.y, y))
+            if (over) {
+              ny -= over
+              pageStep = -over * unit
+              window.scrollBy({ top: pageStep, behavior: 'instant' })
+            }
+          }
+          pageVel = (pageStep / dt) * 16
           vel.x = ((nx - drag.x) / dt) * 16
           vel.y = ((ny - drag.y) / dt) * 16
           drag.x = nx
@@ -345,7 +396,8 @@ export function ProductsPlayed() {
         const hit = hitTest(down.x, down.y)
         setPinned(hit && hit !== pinned ? hit : null)
       }
-      if (dragging && reduce) vel.x = vel.y = 0
+      if (dragging && reduce) vel.x = vel.y = pageVel = 0
+      if (dragging && pageVel) gsap.ticker.add(glidePage)
       dragging = false
       down = null
       field.classList.remove('is-dragging')
@@ -399,6 +451,8 @@ export function ProductsPlayed() {
     field.addEventListener('keydown', onKey)
     field.addEventListener('blur', onBlur)
     window.addEventListener('scroll', onScroll, { passive: true })
+    // a new touch anywhere catches the page, as it would a native flick
+    window.addEventListener('pointerdown', stopPage)
 
     const resize = new ResizeObserver(measure)
     resize.observe(field)
@@ -422,9 +476,11 @@ export function ProductsPlayed() {
       field.removeEventListener('keydown', onKey)
       field.removeEventListener('blur', onBlur)
       window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('pointerdown', stopPage)
       resize.disconnect()
       visibility.disconnect()
       gsap.ticker.remove(tick)
+      stopPage()
       gsap.killTweensOf(drag)
     }
   }, [])

@@ -48,26 +48,23 @@ const launchTabs = [
 export const workSection = {
   title: 'Launches',
   tabs: launchTabs,
-  showAllLabel: 'Show all launches',
-  /** how many launches a tab renders before the "show all" button */
-  initialCount: 6,
   /** account the launch tweets are posted from; used for fallback links */
   handle: 'Kombaico',
 } as const
 
-/** Newest first. Add one as `{ id: 'slug', tweetId: '<number after /status/ in the tweet URL>', category: 'agent-skill', product?: 'Name' }`. */
+/** Newest first. Add one as `{ id: 'slug', tweetId: '<number after /status/ in the tweet URL>', category: 'agent-skill', product: 'Name' }`. */
 export const launches: Launch[] = [
   { id: 'creativity-bench-sota', tweetId: '2123051096008782102', category: 'ai-benchmark', product: 'Design Creativity Bench' },
   { id: 'taste-agent', tweetId: '2122698497040543866', category: 'product-surface', product: 'Taste Agent' },
-  { id: 'codex-plugin', tweetId: '2121219045030818119', category: 'product-surface', product: 'Codex plugin' },
+  { id: 'codex-plugin', tweetId: '2121219045030818119', category: 'product-surface', product: 'Codex Plugin' },
   { id: 'creativity-bench', tweetId: '2110401121672130566', category: 'ai-benchmark', product: 'Design Creativity Bench', handle: 'Dipanjan_Dey' },
-  { id: 'draw-tools', tweetId: '2090808644300636281', category: 'product-surface', product: 'Draw tools' },
-  { id: 'generate-image', tweetId: '2090453811580264568', category: 'agent-skill', product: 'Generate Image skill' },
-  { id: 'animations', tweetId: '2087532054405906915', category: 'agent-skill' },
-  { id: 'clone-url', tweetId: '2082458757640986820', category: 'agent-skill', product: 'Clone URL skill' },
+  { id: 'draw-tools', tweetId: '2090808644300636281', category: 'product-surface', product: 'Draw Tools' },
+  { id: 'generate-image', tweetId: '2090453811580264568', category: 'agent-skill', product: 'Generate Image Skill' },
+  { id: 'animations', tweetId: '2087532054405906915', category: 'agent-skill', product: 'Animations Skill' },
+  { id: 'clone-url', tweetId: '2082458757640986820', category: 'agent-skill', product: 'Clone URL Skill' },
   { id: 'design-systems', tweetId: '2080495756671099178', category: 'product-surface', product: 'Design Systems' },
   { id: 'kombai-desktop', tweetId: '2079921961816269176', category: 'product-surface', product: 'Kombai Desktop' },
-  { id: 'improve-ui', tweetId: '2072296809850945886', category: 'agent-skill', product: 'Improve UI skill' },
+  { id: 'improve-ui', tweetId: '2072296809850945886', category: 'agent-skill', product: 'Improve UI Skill' },
   { id: 'inspiration-library', tweetId: '2068023882012086512', category: 'product-surface', product: 'Inspiration Library' },
 ]
 
