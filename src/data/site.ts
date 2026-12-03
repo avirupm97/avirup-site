@@ -40,9 +40,9 @@ export const navLinks: NavLink[] = [
 
 /** segmented tabs, in display order; the first one is selected on load */
 const launchTabs = [
-  { id: 'agent-skill', label: 'Agent skills' },
   { id: 'product-surface', label: 'Product surfaces' },
   { id: 'ai-benchmark', label: 'AI Benchmarks' },
+  { id: 'agent-skill', label: 'Agent skills' },
 ] as const satisfies readonly { id: LaunchCategory; label: string }[]
 
 export const workSection = {
