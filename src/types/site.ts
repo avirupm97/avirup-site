@@ -56,7 +56,7 @@ export interface ContactLink {
   icon: ContactIcon
 }
 
-/** one bubble in the "Products I've played with" honeycomb */
+/** one bubble in the "Products I love to talk about" honeycomb */
 export interface Product {
   name: string
   /** path under `public/` */

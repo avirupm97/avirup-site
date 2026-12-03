@@ -435,7 +435,7 @@ export function ProductsPlayed() {
       className="relative w-full bg-ink py-24 text-paper scroll-mt-(--header-height)"
     >
       <div className="shell">
-        <SectionHeading className="max-w-[24ch]">{productsSection.title}</SectionHeading>
+        <SectionHeading size="sm" className="max-w-[24ch]">{productsSection.title}</SectionHeading>
         <div
           ref={fieldRef}
           data-reveal
